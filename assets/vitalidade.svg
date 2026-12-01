@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="t d">
+<title id="t">Árvore da vitalidade</title><desc id="d">Árvore dourada e verde, com raízes firmes e copa cheia de folhas, sobre fundo creme.</desc>
+<rect width="900" height="400" fill="#e9dcc0"/>
+<circle cx="690" cy="92" r="55" fill="#d8bd7c" opacity=".55"/>
+<path d="M440 340 C430 280 452 225 445 170 C438 130 450 100 468 75" fill="none" stroke="#725333" stroke-width="22" stroke-linecap="round"/>
+<path d="M447 220 C390 190 355 150 330 112 M450 190 C510 160 540 120 558 85 M444 155 C400 130 390 90 395 65 M458 135 C500 105 500 75 490 48" fill="none" stroke="#725333" stroke-width="13" stroke-linecap="round"/>
+<g fill="#47634a"><circle cx="328" cy="110" r="55"/><circle cx="390" cy="72" r="60"/><circle cx="470" cy="60" r="67"/><circle cx="550" cy="91" r="58"/><circle cx="590" cy="142" r="47"/><circle cx="360" cy="165" r="48"/><circle cx="500" cy="160" r="56"/></g>
+<g fill="#b58a43"><circle cx="360" cy="92" r="12"/><circle cx="462" cy="38" r="10"/><circle cx="535" cy="112" r="11"/><circle cx="410" cy="150" r="9"/><circle cx="570" cy="158" r="8"/></g>
+<path d="M440 340 C400 350 375 370 350 390 M444 340 C430 365 425 380 420 400 M450 340 C480 360 505 380 530 400 M445 340 C455 365 465 380 470 400" fill="none" stroke="#725333" stroke-width="8" stroke-linecap="round"/>
+<path d="M120 350 Q250 330 360 350 T650 350 T850 350" fill="none" stroke="#b58a43" stroke-width="3" opacity=".65"/>
+</svg>
