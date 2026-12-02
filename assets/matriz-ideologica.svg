@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<rect width="720" height="300" fill="#e8d7b5"/>
+<rect x="18" y="18" width="684" height="264" rx="18" fill="#f4e8cc" stroke="#b28a4b" stroke-width="3"/>
+<circle cx="360" cy="150" r="116" fill="#ead9b7" stroke="#b28a4b" stroke-width="4"/>
+<circle cx="360" cy="150" r="101" fill="none" stroke="#b99a68" stroke-width="1.5" opacity=".8"/>
+<g stroke="#59452c" stroke-width="3" fill="none" opacity=".75"><path d="M360 40V260M250 150H470M282 72L438 228M438 72L282 228"/></g>
+<g fill="#20382d" stroke="#59452c" stroke-width="2" stroke-linejoin="round">
+<path d="M360 42L378 132L360 150L342 132Z"/>
+<path d="M360 258L342 168L360 150L378 168Z" fill="#b68a43"/>
+<path d="M252 150L342 132L360 150L342 168Z" fill="#b68a43"/>
+<path d="M468 150L378 168L360 150L378 132Z"/>
+<path d="M360 74L350 140L360 150L370 140Z" fill="#b68a43"/>
+</g>
+<circle cx="360" cy="150" r="17" fill="#b68a43" stroke="#59452c" stroke-width="3"/>
+<circle cx="360" cy="150" r="6" fill="#f4e8cc"/>
+<g fill="none" stroke="#6c512d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M106 116H190M148 82V116M124 82H172L148 65Z"/>
+<path d="M530 82H614M572 82V116M548 116H596"/>
+<path d="M105 208H190M148 168V208M118 168H178"/>
+<path d="M530 208H614M572 168V208M548 168H596"/>
+</g>
+<g fill="#b68a43" stroke="#6c512d" stroke-width="2">
+<circle cx="148" cy="142" r="12"/><circle cx="572" cy="142" r="12"/>
+<circle cx="148" cy="232" r="9"/><circle cx="572" cy="232" r="9"/>
+</g>
+<g fill="none" stroke="#6c512d" stroke-width="3" stroke-linecap="round">
+<path d="M88 252Q148 222 208 252M512 252Q572 222 632 252"/>
+<path d="M72 54Q110 30 148 54M572 54Q610 30 648 54"/>
+</g>
+<g fill="#20382d" font-family="Georgia,serif" font-size="15" text-anchor="middle" letter-spacing="1">
+<text x="148" y="38">ESTADO</text><text x="572" y="38">SOCIEDADE</text>
+<text x="148" y="278">LIBERDADE</text><text x="572" y="278">IGUALDADE</text>
+</g>
+<path d="M360 24V36M360 264V276" stroke="#b28a4b" stroke-width="3"/>
+</svg>
