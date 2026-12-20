@@ -28,6 +28,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:520px}}
+.ai-panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);box-shadow:0 5px 18px #5d48200d}
+.ai-panel h2{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;font-weight:400;letter-spacing:-.02em;margin:0 0 16px}
+.ai-panel p{color:var(--muted);margin:0 0 14px}
+#ai-result-text p{color:var(--ink)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -44,11 +49,78 @@ footer a{color:var(--green);margin:0 9px}
 <iframe data-tally-src="https://tally.so/embed/9N7xB1?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Sigmund Freud"></iframe>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/9N7xB1" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
+<section id="ai-waiting" class="ai-panel" hidden aria-live="polite">
+<p class="kicker">Resultado</p>
+<h2>Preparando sua leitura…</h2>
+<p>Estamos reformulando o seu resultado. Isso pode levar alguns instantes.</p>
+</section>
+<section id="ai-result" class="ai-panel" hidden aria-live="polite">
+<p class="kicker">Resultado</p>
+<h2>Sua leitura</h2>
+<div id="ai-result-text"></div>
+</section>
 </article>
 <footer>© 2026 Quizuai · <a href="/privacidade/">Política de Privacidade</a><a href="/termos/">Termos de Uso</a></footer>
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll('iframe[data-tally-src]:not([src])').forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+</script>
+<script>
+(function(){
+var WORKER_URL="https://quizuai-reformulador.quizuai.workers.dev/";
+var FORM_ID="9N7xB1";
+var done=false;
+function byId(id){return document.getElementById(id)}
+function extractText(data){
+if(!data)return"";
+if(typeof data==="string")return data.trim();
+if(data.ok===false)return"";
+var keys=["resultado","result","text","texto","resposta","response","message","content","output","reformulado","reformulation"];
+for(var i=0;i<keys.length;i++){var v=data[keys[i]];if(typeof v==="string"&&v.trim())return v.trim()}
+if(data.data)return extractText(data.data);
+return"";
+}
+function render(text){
+var box=byId("ai-result-text");box.innerHTML="";
+text.split(/\n{2,}/).forEach(function(part){part=part.trim();if(!part)return;var p=document.createElement("p");p.textContent=part;box.appendChild(p)});
+byId("ai-waiting").hidden=true;byId("ai-result").hidden=false;
+byId("ai-result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function fallback(){
+byId("ai-waiting").hidden=true;byId("ai-result").hidden=true;
+var shell=document.querySelector(".form-shell");if(shell)shell.hidden=false;
+}
+window.addEventListener("message",function(event){
+if(done)return;
+if(event.origin!=="https://tally.so")return;
+var data=event.data;
+if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return}}
+if(!data||data.event!=="Tally.FormSubmitted")return;
+var payload=data.payload||{};
+if(payload.formId&&payload.formId!==FORM_ID)return;
+done=true;
+var fields=Array.isArray(payload.fields)?payload.fields:[];
+var answers={},scores={};
+fields.forEach(function(f){
+if(!f)return;
+var value=f.answer?f.answer.value:null;
+var key=f.title||f.id;
+if(!key)return;
+if(f.type==="CALCULATED_FIELDS"){scores[key]=value}else{answers[key]=value}
+});
+var body={quiz:"sigmund-freud",questionario:"sigmund-freud",formId:payload.formId||FORM_ID,submissionId:payload.submissionId||null,respondentId:payload.respondentId||null,answers:answers,respostas:answers,scores:scores,pontuacoes:scores,fields:fields,campos:fields,payload:payload};
+var shell=document.querySelector(".form-shell");if(shell)shell.hidden=true;
+byId("ai-result").hidden=true;byId("ai-waiting").hidden=false;
+byId("ai-waiting").scrollIntoView({behavior:"smooth",block:"start"});
+var controller=("AbortController" in window)?new AbortController():null;
+var timer=controller?setTimeout(function(){controller.abort()},60000):null;
+fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller?controller.signal:undefined})
+.then(function(r){return r.text().then(function(t){var parsed=null;try{parsed=JSON.parse(t)}catch(e){}var text=extractText(parsed||t);if(!r.ok||!text)throw new Error("fallback");return text})})
+.then(render)
+.catch(function(){fallback()})
+.then(function(){if(timer)clearTimeout(timer)});
+});
+})();
 </script>
 </body>
 </html>
