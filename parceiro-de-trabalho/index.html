@@ -50,5 +50,64 @@ footer a{color:var(--green);margin:0 9px}
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
 </script>
+<script>
+(function(){
+var feito=false;
+window.addEventListener("message",function(ev){
+if(feito)return;
+if(ev.origin!=="https://tally.so")return;
+var d=ev.data;
+try{if(typeof d==="string")d=JSON.parse(d);}catch(e){return;}
+if(!d||d.event!=="Tally.FormSubmitted")return;
+var p=d.payload||{};
+if(p.formId&&p.formId!=="bZdvPL")return;
+feito=true;
+var campos=p.fields||[];
+var partes=[];
+campos.forEach(function(c){
+var v=c.value;
+if(v===null||v===undefined)return;
+if(Array.isArray(v))v=v.join(", ");
+v=String(v).trim();
+if(v.length<40)return;
+if(/^[^\s@]+@[^\s@]+$/.test(v))return;
+partes.push(v);
+});
+var texto=partes.join("\n\n").trim();
+var shell=document.querySelector(".form-shell");
+if(!shell||texto.length<200){return;}
+var espera=document.createElement("div");
+espera.setAttribute("aria-live","polite");
+espera.style.cssText="padding:28px 8px;text-align:center;color:var(--muted);font-style:italic";
+espera.textContent="Preparando sua leitura\u2026";
+shell.appendChild(espera);
+var ctrl=new AbortController();
+var timer=setTimeout(function(){ctrl.abort();},60000);
+fetch("https://quizuai-reformulador.quizuai.workers.dev/reformular",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({quiz:"parceiro-de-trabalho",texto:texto.slice(0,4000)}),
+signal:ctrl.signal
+}).then(function(r){return r.json();}).then(function(j){
+clearTimeout(timer);
+if(!j||j.ok!==true||!j.texto){espera.remove();return;}
+var leitura=document.createElement("div");
+leitura.style.cssText="padding:8px 4px 4px";
+String(j.texto).split(/\n\s*\n/).forEach(function(par){
+var el=document.createElement("p");
+el.textContent=par.trim();
+el.style.cssText="margin:0 0 16px;font-size:1.08rem;line-height:1.75";
+leitura.appendChild(el);
+});
+var iframe=shell.querySelector("iframe");
+var ajuda=shell.querySelector(".form-help");
+if(iframe)iframe.style.display="none";
+if(ajuda)ajuda.style.display="none";
+espera.replaceWith(leitura);
+leitura.scrollIntoView({behavior:"smooth",block:"start"});
+}).catch(function(){clearTimeout(timer);espera.remove();});
+});
+})();
+</script>
 </body>
 </html>
