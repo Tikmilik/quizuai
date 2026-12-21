@@ -25,6 +25,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-shell{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 5px 18px #5d48200d}
 .form-shell iframe{display:block;width:100%;min-height:560px;border:0;background:transparent}
 .form-help{font:.84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
+.ai-result{display:none;margin:0 auto;padding:clamp(18px,4vw,42px);max-width:760px;color:var(--ink)}
+.ai-result.is-visible{display:block}
+.ai-result h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;font-weight:400;margin:0 0 22px;color:var(--green)}
+.ai-result-text{font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.75;white-space:pre-line}
+.ai-result-note{font:.75rem/1.4 system-ui,sans-serif;color:var(--muted);margin-top:24px}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:620px}}
@@ -42,6 +47,11 @@ footer a{color:var(--green);margin:0 9px}
 </section>
 <section class="form-shell" aria-label="Questionário Parceiro de Trabalho Ideal">
 <iframe data-tally-src="https://tally.so/embed/bZdvPL?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Parceiro de Trabalho Ideal"></iframe>
+<section class="ai-result" id="ai-result" aria-live="polite" aria-label="Leitura reformulada">
+<h2>Seu parceiro de trabalho ideal</h2>
+<div class="ai-result-text" id="ai-result-text"></div>
+<p class="ai-result-note">Leitura reformulada com apoio de inteligência artificial.</p>
+</section>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/bZdvPL" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
 </article>
@@ -49,64 +59,82 @@ footer a{color:var(--green);margin:0 9px}
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
-</script>
-<script>
 (function(){
-var feito=false;
-window.addEventListener("message",function(ev){
-if(feito)return;
-if(ev.origin!=="https://tally.so")return;
-var d=ev.data;
-try{if(typeof d==="string")d=JSON.parse(d);}catch(e){return;}
-if(!d||d.event!=="Tally.FormSubmitted")return;
-var p=d.payload||{};
-if(p.formId&&p.formId!=="bZdvPL")return;
-feito=true;
-var campos=p.fields||[];
-var partes=[];
-campos.forEach(function(c){
-var v=c.value;
-if(v===null||v===undefined)return;
-if(Array.isArray(v))v=v.join(", ");
-v=String(v).trim();
-if(v.length<40)return;
-if(/^[^\s@]+@[^\s@]+$/.test(v))return;
-partes.push(v);
-});
-var texto=partes.join("\n\n").trim();
-var shell=document.querySelector(".form-shell");
-if(!shell||texto.length<200){return;}
-var espera=document.createElement("div");
-espera.setAttribute("aria-live","polite");
-espera.style.cssText="padding:28px 8px;text-align:center;color:var(--muted);font-style:italic";
-espera.textContent="Preparando sua leitura\u2026";
-shell.appendChild(espera);
-var ctrl=new AbortController();
-var timer=setTimeout(function(){ctrl.abort();},60000);
-fetch("https://quizuai-reformulador.quizuai.workers.dev/reformular",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({quiz:"parceiro-de-trabalho",texto:texto.slice(0,4000)}),
-signal:ctrl.signal
-}).then(function(r){return r.json();}).then(function(j){
-clearTimeout(timer);
-if(!j||j.ok!==true||!j.texto){espera.remove();return;}
-var leitura=document.createElement("div");
-leitura.style.cssText="padding:8px 4px 4px";
-String(j.texto).split(/\n\s*\n/).forEach(function(par){
-var el=document.createElement("p");
-el.textContent=par.trim();
-el.style.cssText="margin:0 0 16px;font-size:1.08rem;line-height:1.75";
-leitura.appendChild(el);
-});
-var iframe=shell.querySelector("iframe");
-var ajuda=shell.querySelector(".form-help");
-if(iframe)iframe.style.display="none";
-if(ajuda)ajuda.style.display="none";
-espera.replaceWith(leitura);
-leitura.scrollIntoView({behavior:"smooth",block:"start"});
-}).catch(function(){clearTimeout(timer);espera.remove();});
-});
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var iframe=document.querySelector('iframe[data-tally-src]');
+  var result=document.getElementById("ai-result");
+  var resultText=document.getElementById("ai-result-text");
+  if(!iframe||!result||!resultText)return;
+
+  function limparTexto(value){
+    if(typeof value!=="string")return "";
+    var div=document.createElement("div");
+    div.innerHTML=value;
+    return (div.textContent||div.innerText||value)
+      .replace(/\r\n/g,"\n").replace(/[ \t]+/g," ")
+      .replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
+  function dadosDaMensagem(event){
+    if(!event||event.origin!=="https://tally.so")return null;
+    var data=event.data;
+    if(typeof data==="string"){
+      try{data=JSON.parse(data);}catch(_){return null;}
+    }
+    if(!data||typeof data!=="object")return null;
+    var nome=data.event||data.type||data.name;
+    if(nome!=="Tally.FormSubmitted")return null;
+    return data.data||data.payload||data;
+  }
+
+  function extrairResultado(data){
+    var candidatos=[];
+    var chavesResultado=/resultado|result|texto|text|content|description|thank/i;
+    function visitar(value,key){
+      if(typeof value==="string"){
+        var texto=limparTexto(value);
+        if(texto.length>=200&&texto.length<=4000){
+          candidatos.push({texto:texto,peso:chavesResultado.test(String(key||""))?2:0});
+        }
+        return;
+      }
+      if(!value||typeof value!=="object")return;
+      if(Array.isArray(value)){value.forEach(function(item){visitar(item,key);});return;}
+      Object.keys(value).forEach(function(nome){visitar(value[nome],nome);});
+    }
+    visitar(data,"");
+    var unicos=[];var vistos=new Set();
+    candidatos.sort(function(a,b){return b.peso-a.peso||b.texto.length-a.texto.length;});
+    candidatos.forEach(function(item){if(!vistos.has(item.texto)){vistos.add(item.texto);unicos.push(item.texto);}});
+    if(!unicos.length)return "";
+    if(unicos.length===1)return unicos[0];
+    return unicos.slice(0,5).join("\n\n");
+  }
+
+  function reformular(texto){
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},25000);
+    return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"parceiro-de-trabalho",texto:texto}),signal:controller.signal})
+      .then(function(response){if(!response.ok)throw new Error("http");return response.json();})
+      .then(function(data){if(!data||data.ok!==true||typeof data.texto!=="string")throw new Error("fallback");return data.texto;})
+      .finally(function(){clearTimeout(timer);});
+  }
+
+  window.addEventListener("message",function(event){
+    var data=dadosDaMensagem(event);
+    if(!data)return;
+    var texto=extrairResultado(data);
+    if(!texto)return;
+    reformular(texto).then(function(leitura){
+      resultText.textContent=leitura;
+      result.classList.add("is-visible");
+      iframe.style.display="none";
+      var help=document.querySelector(".form-help");
+      if(help)help.style.display="none";
+    }).catch(function(){
+      // O iframe continua visível: o Tally mostra o resultado comum como fallback.
+    });
+  });
 })();
 </script>
 </body>
