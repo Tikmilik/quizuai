@@ -71,14 +71,39 @@ var WORKER_URL="https://quizuai-reformulador.quizuai.workers.dev/reformular";
 var FORM_ID="9N7xB1";
 var done=false;
 function byId(id){return document.getElementById(id)}
-function extractText(data){
-if(!data)return"";
-if(typeof data==="string")return data.trim();
-if(data.ok===false)return"";
-var keys=["resultado","result","text","texto","resposta","response","message","content","output","reformulado","reformulation"];
-for(var i=0;i<keys.length;i++){var v=data[keys[i]];if(typeof v==="string"&&v.trim())return v.trim()}
-if(data.data)return extractText(data.data);
-return"";
+function cleanText(value){
+if(typeof value!=="string")return"";
+var div=document.createElement("div");
+div.innerHTML=value;
+return(div.textContent||div.innerText||value).replace(/\r\n/g,"\n").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function eventData(event){
+if(!event||event.origin!=="https://tally.so")return null;
+var data=event.data;
+if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return null}}
+if(!data||typeof data!=="object"||data.event!=="Tally.FormSubmitted")return null;
+var payload=data.payload||data.data||data;
+if(payload.formId&&payload.formId!==FORM_ID)return null;
+return payload;
+}
+function extractResult(data){
+var candidates=[];
+var resultKey=/resultado|result|texto|text|content|description|thank/i;
+function visit(value,key){
+if(typeof value==="string"){
+var text=cleanText(value);
+if(text.length>=200&&text.length<=4000)candidates.push({text:text,weight:resultKey.test(String(key||""))?2:0});
+return;
+}
+if(!value||typeof value!=="object")return;
+if(Array.isArray(value)){value.forEach(function(item){visit(item,key)});return;}
+Object.keys(value).forEach(function(name){visit(value[name],name)});
+}
+visit(data,"");
+var unique=[];var seen={};
+candidates.sort(function(a,b){return b.weight-a.weight||b.text.length-a.text.length});
+candidates.forEach(function(item){if(!seen[item.text]){seen[item.text]=true;unique.push(item.text)}});
+return unique.length?unique.slice(0,5).join("\n\n"):"";
 }
 function render(text){
 var box=byId("ai-result-text");box.innerHTML="";
@@ -92,33 +117,21 @@ var shell=document.querySelector(".form-shell");if(shell)shell.hidden=false;
 }
 window.addEventListener("message",function(event){
 if(done)return;
-if(event.origin!=="https://tally.so")return;
-var data=event.data;
-if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return}}
-if(!data||data.event!=="Tally.FormSubmitted")return;
-var payload=data.payload||{};
-if(payload.formId&&payload.formId!==FORM_ID)return;
+var payload=eventData(event);
+if(!payload)return;
+var text=extractResult(payload);
+if(!text)return;
 done=true;
-var fields=Array.isArray(payload.fields)?payload.fields:[];
-var answers={},scores={};
-fields.forEach(function(f){
-if(!f)return;
-var value=f.answer?f.answer.value:null;
-var key=f.title||f.id;
-if(!key)return;
-if(f.type==="CALCULATED_FIELDS"){scores[key]=value}else{answers[key]=value}
-});
-var body={quiz:"sigmund-freud",questionario:"sigmund-freud",formId:payload.formId||FORM_ID,submissionId:payload.submissionId||null,respondentId:payload.respondentId||null,answers:answers,respostas:answers,scores:scores,pontuacoes:scores,fields:fields,campos:fields,payload:payload};
 var shell=document.querySelector(".form-shell");if(shell)shell.hidden=true;
 byId("ai-result").hidden=true;byId("ai-waiting").hidden=false;
 byId("ai-waiting").scrollIntoView({behavior:"smooth",block:"start"});
 var controller=("AbortController" in window)?new AbortController():null;
-var timer=controller?setTimeout(function(){controller.abort()},60000):null;
-fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller?controller.signal:undefined})
-.then(function(r){return r.text().then(function(t){var parsed=null;try{parsed=JSON.parse(t)}catch(e){}var text=extractText(parsed||t);if(!r.ok||!text)throw new Error("fallback");return text})})
+var timer=setTimeout(function(){if(controller)controller.abort()},25000);
+fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"sigmund-freud",texto:text}),signal:controller?controller.signal:undefined})
+.then(function(r){return r.json().then(function(data){if(!r.ok||!data||data.ok!==true||typeof data.texto!=="string"||!data.texto.trim())throw new Error("fallback");return data.texto.trim()})})
 .then(render)
 .catch(function(){fallback()})
-.then(function(){if(timer)clearTimeout(timer)});
+.then(function(){clearTimeout(timer)});
 });
 })();
 </script>
