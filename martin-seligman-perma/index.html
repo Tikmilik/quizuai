@@ -93,7 +93,7 @@ footer a{color:var(--green);margin:0 9px}
     function visitar(value,key){
       if(typeof value==="string"){
         var texto=limparTexto(value);
-        if(texto.length>=200&&texto.length<=4000){
+        if(texto.length>=200&&texto.length<=12000){
           candidatos.push({texto:texto,peso:chavesResultado.test(String(key||""))?2:0});
         }
         return;
