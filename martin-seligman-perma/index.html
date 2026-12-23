@@ -60,80 +60,125 @@ footer a{color:var(--green);margin:0 9px}
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll('iframe[data-tally-src]:not([src])').forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
 (function(){
+  "use strict";
+  // Mapa na página do Seligman, montado pelo GPT do Diego em 22/12/2026.
+  // Fonte dos textos: Tally VpJvQE, transcritos em 22/12/2026. Se um texto mudar no Tally, atualizar aqui.
   var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
-  var iframe=document.querySelector('iframe[data-tally-src]');
-  var result=document.getElementById("ai-result");
-  var resultText=document.getElementById("ai-result-text");
-  if(!iframe||!result||!resultText)return;
-
-  function limparTexto(value){
-    if(typeof value!=="string")return "";
-    var div=document.createElement("div");
-    div.innerHTML=value;
-    return (div.textContent||div.innerText||value)
-      .replace(/\r\n/g,"\n").replace(/[ \t]+/g," ")
-      .replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-  }
-
-  function dadosDaMensagem(event){
-    if(!event||event.origin!=="https://tally.so")return null;
-    var data=event.data;
-    if(typeof data==="string"){
-      try{data=JSON.parse(data);}catch(_){return null;}
-    }
-    if(!data||typeof data!=="object")return null;
-    var nome=data.event||data.type||data.name;
-    if(nome!=="Tally.FormSubmitted")return null;
-    return data.data||data.payload||data;
-  }
-
-  function extrairResultado(data){
-    var candidatos=[];
-    var chavesResultado=/resultado|result|texto|text|content|description|thank/i;
-    function visitar(value,key){
-      if(typeof value==="string"){
-        var texto=limparTexto(value);
-        if(texto.length>=200&&texto.length<=12000){
-          candidatos.push({texto:texto,peso:chavesResultado.test(String(key||""))?2:0});
-        }
-        return;
-      }
-      if(!value||typeof value!=="object")return;
-      if(Array.isArray(value)){value.forEach(function(item){visitar(item,key);});return;}
-      Object.keys(value).forEach(function(nome){visitar(value[nome],nome);});
-    }
-    visitar(data,"");
-    var unicos=[];var vistos=new Set();
-    candidatos.sort(function(a,b){return b.peso-a.peso||b.texto.length-a.texto.length;});
-    candidatos.forEach(function(item){if(!vistos.has(item.texto)){vistos.add(item.texto);unicos.push(item.texto);}});
-    if(!unicos.length)return "";
-    if(unicos.length===1)return unicos[0];
-    return unicos.slice(0,5).join("\n\n");
-  }
-
-  function reformular(texto){
-    var controller=new AbortController();
-    var timer=setTimeout(function(){controller.abort();},25000);
-    return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"martin-seligman-perma",texto:texto}),signal:controller.signal})
-      .then(function(response){if(!response.ok)throw new Error("http");return response.json();})
-      .then(function(data){if(!data||data.ok!==true||typeof data.texto!=="string")throw new Error("fallback");return data.texto;})
-      .finally(function(){clearTimeout(timer);});
-  }
-
-  window.addEventListener("message",function(event){
-    var data=dadosDaMensagem(event);
-    if(!data)return;
-    var texto=extrairResultado(data);
-    if(!texto)return;
-    reformular(texto).then(function(leitura){
-      resultText.textContent=leitura;
-      result.classList.add("is-visible");
-      iframe.style.display="none";
-      var help=document.querySelector(".form-help");
-      if(help)help.style.display="none";
-    }).catch(function(){
-      // O iframe continua visível: o Tally mostra o resultado comum como fallback.
+  var TEXTOS={
+  "P-A": "Emoções positivas — Resultado 1: Bem-estar emocional\nVocê demonstra capacidade de reconhecer e apreciar os aspectos positivos da vida. Consegue experimentar alegria, gratidão e contentamento sem depender de que todas as circunstâncias sejam perfeitas.\n\nEssa disposição favorece uma relação mais equilibrada com a própria experiência: você não precisa eliminar os problemas para reconhecer aquilo que lhe faz bem.\n\nSeus pontos fortes\n- Capacidade de apreciar experiências positivas.\n- Facilidade para reconhecer motivos de satisfação.\n- Disposição para cultivar gratidão e contentamento.\n\nUm ponto de atenção\nNão confunda bem-estar com a obrigação de estar sempre feliz. Emoções desagradáveis também fazem parte de uma vida psicologicamente saudável.\n\nNa perspectiva de Martin Seligman, cultivar emoções positivas não significa negar as dificuldades, mas ampliar a capacidade de reconhecer e vivenciar aquilo que torna a vida significativa e agradável.",
+  "P-B": "Emoções positivas — Resultado 2: Satisfação passageira\nVocê consegue experimentar alegria e satisfação, mas esses sentimentos parecem perder força rapidamente. Mesmo quando algo positivo acontece, sua atenção tende a migrar para preocupações, expectativas ou possibilidades ainda não realizadas.\n\nExiste uma alternância entre apreciar o presente e antecipar aquilo que vem depois. Isso pode fazer com que experiências boas sejam vividas com menos intensidade ou duração do que poderiam.\n\nSeus pontos fortes\n- Capacidade de desejar novas experiências.\n- Sensibilidade às possibilidades de mudança.\n- Disposição para buscar novas fontes de satisfação.\n\nUm ponto de atenção\nA busca constante pelo próximo acontecimento pode dificultar o reconhecimento daquilo que já está presente. Aprender a permanecer um pouco mais nas experiências positivas pode ampliar sua satisfação cotidiana.\n\nNa perspectiva de Seligman, as emoções positivas também envolvem desenvolver a capacidade de saborear as experiências, em vez de apenas atravessá-las em direção à próxima conquista.",
+  "P-C": "Emoções positivas — Resultado 3: Dificuldade de satisfação\nVocê parece ter dificuldade de experimentar contentamento de maneira consistente. Mesmo diante de acontecimentos positivos, pode sentir que falta alguma coisa ou que aquilo não é suficiente para produzir uma satisfação verdadeira.\n\nIsso não significa ausência de desejos ou incapacidade de sentir alegria. Pode indicar uma distância entre aquilo que acontece em sua vida e a maneira como você consegue vivenciar emocionalmente essas experiências.\n\nSeus pontos fortes\n- Capacidade de perceber que algo não está bem.\n- Sensibilidade às próprias necessidades.\n- Potencial para descobrir novas fontes de satisfação e bem-estar.\n\nUm ponto de atenção\nQuando a insatisfação se torna permanente, existe o risco de desvalorizar conquistas e experiências que poderiam proporcionar contentamento. Vale investigar o que dificulta receber e aproveitar aquilo que a vida oferece.\n\nNa perspectiva de Seligman, cultivar emoções positivas não exige uma vida perfeita, mas desenvolver a capacidade de reconhecer, experimentar e valorizar momentos de bem-estar.",
+  "E-A": "Engajamento — Resultado 1: Imersão\nVocê demonstra facilidade para se envolver profundamente em atividades que despertam seu interesse. Quando encontra algo que considera estimulante, sua atenção se concentra naturalmente e o tempo parece passar sem que você perceba.\n\nEsse envolvimento indica uma capacidade de experimentar estados de concentração e absorção, nos quais a atividade deixa de ser apenas uma obrigação e passa a proporcionar satisfação por si mesma.\n\nSeus pontos fortes\n- Facilidade de concentração.\n- Capacidade de envolvimento profundo.\n- Prazer em atividades que mobilizam suas habilidades.\n- Potencial para experimentar estados de fluxo (flow).\n\nUm ponto de atenção\nNem sempre será possível encontrar entusiasmo em tudo o que precisa ser feito. Aprender a construir envolvimento também nas atividades menos estimulantes pode tornar sua rotina mais satisfatória.\n\nNa perspectiva de Seligman, o engajamento acontece quando utilizamos nossas capacidades de maneira intensa e encontramos envolvimento genuíno naquilo que fazemos.",
+  "E-B": "Engajamento — Resultado 2: Envolvimento oscilante\nVocê consegue encontrar atividades interessantes e experimentar momentos de envolvimento, mas nem sempre mantém a concentração por muito tempo. Sua atenção pode oscilar entre aquilo que está fazendo e outros pensamentos, preocupações ou estímulos.\n\nExiste interesse, mas nem sempre ele se transforma em dedicação contínua. Isso pode dificultar a experiência de imersão e a satisfação que surge quando estamos inteiramente envolvidos em uma atividade.\n\nSeus pontos fortes\n- Capacidade de encontrar interesses variados.\n- Curiosidade diante de novas experiências.\n- Flexibilidade para explorar diferentes atividades.\n\nUm ponto de atenção\nA dispersão constante pode impedir que você aprofunde experiências que inicialmente despertaram entusiasmo. Desenvolver continuidade e concentração pode ampliar seu envolvimento.\n\nNa perspectiva de Seligman, o engajamento não depende apenas de gostar de alguma coisa, mas de conseguir mobilizar suas capacidades e permanecer envolvido na experiência.",
+  "E-C": "Engajamento — Resultado 3: Desconexão\nVocê parece encontrar dificuldade para identificar atividades que realmente despertem seu interesse e proporcionem envolvimento. Muitas experiências podem parecer repetitivas, cansativas ou pouco estimulantes, exigindo esforço sem oferecer uma satisfação correspondente.\n\nIsso pode produzir uma sensação de distanciamento em relação às próprias atividades, como se você estivesse cumprindo tarefas sem experimentar uma participação verdadeiramente significativa.\n\nSeus pontos fortes\n- Possibilidade de reconhecer que determinadas experiências não lhe satisfazem.\n- Abertura para descobrir novos interesses.\n- Potencial para identificar atividades mais compatíveis com suas habilidades e motivações.\n\nUm ponto de atenção\nA ausência de envolvimento pode alimentar a apatia e a sensação de estagnação. Experimentar atividades novas, identificar suas forças pessoais e estabelecer desafios possíveis pode ajudar a recuperar o interesse.\n\nNa perspectiva de Seligman, o engajamento está relacionado à experiência de utilizar nossas forças e capacidades em atividades que nos absorvem e mobilizam.",
+  "R-A": "Relacionamentos — Resultado 1: Conexões significativas\nVocê demonstra capacidade de construir e manter relações nas quais existe confiança, reciprocidade e liberdade para expressar quem realmente é.\n\nSeus vínculos parecem oferecer não apenas companhia, mas também acolhimento, segurança emocional e a possibilidade de compartilhar experiências de maneira genuína.\n\nSeus pontos fortes\n- Capacidade de estabelecer vínculos afetivos.\n- Valorização da confiança e da reciprocidade.\n- Abertura para compartilhar sentimentos e experiências.\n- Capacidade de oferecer e receber apoio.\n\nUm ponto de atenção\nMesmo relações saudáveis precisam de cuidado. Preservar a individualidade, respeitar limites e cultivar a reciprocidade ajuda a manter os vínculos vivos e equilibrados.\n\nNa perspectiva de Seligman, relacionamentos positivos são uma dimensão fundamental do bem-estar, pois envolvem conexão, apoio, afeto e experiências compartilhadas.",
+  "R-B": "Relacionamentos — Resultado 2: Vínculos incompletos\nVocê possui relações importantes, mas nem sempre encontra nelas a profundidade, a proximidade ou a reciprocidade que gostaria. Pode existir afeto e convivência, mas também uma sensação de que algo permanece faltando na conexão com as outras pessoas.\n\nTalvez você deseje vínculos mais significativos, mas encontre dificuldades para construí-los ou mantê-los na intensidade que considera satisfatória.\n\nSeus pontos fortes\n- Reconhecimento da importância dos vínculos afetivos.\n- Capacidade de identificar necessidades emocionais.\n- Desejo de construir relações mais profundas.\n- Potencial para desenvolver maior intimidade e confiança.\n\nUm ponto de atenção\nEsperar que os outros percebam suas necessidades sem expressá-las pode ampliar distâncias. A comunicação, a vulnerabilidade e a reciprocidade são importantes para aprofundar relações.\n\nNa perspectiva de Seligman, relacionamentos positivos não dependem da quantidade de pessoas ao nosso redor, mas da qualidade das conexões que conseguimos estabelecer.",
+  "R-C": "Relacionamentos — Resultado 3: Desconexão afetiva\nVocê parece experimentar dificuldades para estabelecer conexões emocionais significativas. Mesmo quando está acompanhado, pode surgir uma sensação de distância, solidão ou dificuldade de encontrar pessoas com quem consiga compartilhar verdadeiramente sua experiência.\n\nIsso não significa necessariamente ausência de interesse pelas pessoas, mas pode indicar obstáculos na construção de confiança, intimidade e pertencimento.\n\nSeus pontos fortes\n- Capacidade de perceber a própria necessidade de conexão.\n- Possibilidade de desenvolver novas formas de aproximação.\n- Potencial para construir vínculos mais autênicos.\n- Sensibilidade à importância do pertencimento.\n\nUm ponto de atenção\nO isolamento pode se tornar um ciclo: quanto mais difícil parece estabelecer vínculos, menor pode ser a disposição para tentar novamente. Pequenas iniciativas de aproximação podem abrir espaço para experiências relacionais diferentes.\n\nNa perspectiva de Seligman, relacionamentos positivos representam uma dimensão essencial do florescimento humano, pois somos profundamente influenciados pela qualidade das conexões que estabelecemos.",
+  "M-A": "Sentido e propósito — Resultado 1: Direção existencial\nVocê demonstra possuir referências que dão sentido à sua existência. Seus valores, convicções e objetivos ajudam a orientar suas escolhas e oferecem uma direção para sua trajetória.\n\nIsso não significa que você tenha todas as respostas ou que nunca questione seus caminhos. Significa que existe algo que ultrapassa as preocupações imediatas e faz com que sua vida tenha significado.\n\nSeus pontos fortes\n- Clareza sobre valores pessoais.\n- Capacidade de estabelecer objetivos com significado.\n- Percepção de continuidade e direção na própria trajetória.\n- Disposição para orientar escolhas por convicções.\n\nUm ponto de atenção\nTer um propósito não significa precisar seguir sempre o mesmo caminho. Permitir que seus objetivos amadureçam e que seus valores sejam reinterpretados também faz parte de uma vida significativa.\n\nNa perspectiva de Seligman, o sentido está relacionado à participação em algo que consideramos maior do que nós mesmos, conferindo significado à nossa existência.",
+  "M-B": "Sentido e propósito — Resultado 2: Propósito em construção\nVocê possui valores, interesses e objetivos que oferecem alguma direção à sua vida, mas nem sempre consegue perceber uma conexão clara entre eles. Em determinados momentos, sabe o que deseja; em outros, questiona se está seguindo um caminho que realmente faz sentido.\n\nEssa experiência pode revelar um propósito ainda em construção, no qual diferentes possibilidades disputam espaço e suas prioridades passam por transformações.\n\nSeus pontos fortes\n- Abertura para questionar os próprios caminhos.\n- Capacidade de rever valores e prioridades.\n- Curiosidade para descobrir novas possibilidades.\n- Disposição para buscar uma vida mais significativa.\n\nUm ponto de atenção\nA busca por um propósito definitivo pode dificultar o reconhecimento dos significados que já existem em sua trajetória. Nem sempre é necessário encontrar uma grande missão: compromissos, relações e escolhas cotidianas também podem conferir sentido à vida.\n\nNa perspectiva de Seligman, o sentido está relacionado à percepção de que nossa existência participa de algo maior e significativo.",
+  "M-C": "Sentido e propósito — Resultado 3: Vazio existencial\nVocê parece experimentar dificuldades para reconhecer um sentido maior em sua trajetória. Pode cumprir compromissos, realizar atividades e seguir a rotina sem necessariamente sentir que essas experiências estejam conectadas a algo que considere significativo.\n\nEssa desconexão pode produzir questionamentos sobre o rumo da vida, sobre suas escolhas e sobre aquilo que realmente merece seu investimento emocional.\n\nSeus pontos fortes\n- Capacidade de questionar o significado da própria existência.\n- Possibilidade de rever prioridades e convicções.\n- Abertura para descobrir novos caminhos.\n- Potencial para construir significados próprios.\n\nUm ponto de atenção\nEsperar encontrar um propósito grandioso antes de começar a viver de maneira significativa pode gerar paralisia. Muitas vezes, o sentido não aparece pronto: ele é construído por meio de escolhas, vínculos e compromissos cotidianos.\n\nNa perspectiva de Seligman, o sentido envolve pertencer e servir a algo que consideramos maior do que nós mesmos, integrando nossas experiências a uma existência significativa.",
+  "A-A": "Realização — Resultado 1: Conquista e reconhecimento\nVocê demonstra capacidade de reconhecer suas conquistas e valorizar o esforço empregado para alcançá-las. Quando realiza algo importante, consegue experimentar orgulho, satisfação e a percepção de que seu empenho produziu resultados.\n\nEssa relação equilibrada com as próprias realizações permite que você reconheça o caminho percorrido, em vez de viver exclusivamente em função da próxima meta.\n\nSeus pontos fortes\n- Capacidade de reconhecer conquistas pessoais.\n- Valorização do próprio esforço.\n- Satisfação com objetivos alcançados.\n- Disposição para estabelecer novas metas.\n\nUm ponto de atenção\nO desejo de continuar crescendo é positivo, mas não precisa transformar cada conquista em uma obrigação de superar imediatamente o resultado anterior. Permita-se celebrar aquilo que já realizou.\n\nNa perspectiva de Seligman, a realização envolve buscar objetivos, desenvolver competências e experimentar a satisfação de alcançar aquilo que consideramos importante.",
+  "A-B": "Realização — Resultado 2: Conquista inquieta\nVocê consegue sentir satisfação quando alcança algo que desejava, mas essa sensação costuma dar lugar rapidamente a novas metas e expectativas. A conquista é reconhecida, porém parece funcionar mais como ponto de partida para outro desafio do que como uma experiência a ser desfrutada.\n\nExiste uma disposição para avançar, crescer e experimentar novas possibilidades, mas também uma dificuldade em permanecer satisfeito com aquilo que já foi alcançado.\n\nSeus pontos fortes\n- Ambição e disposição para evoluir.\n- Capacidade de estabelecer novos objetivos.\n- Motivação para superar desafios.\n- Interesse pelo próprio desenvolvimento.\n\nUm ponto de atenção\nQuando toda conquista se transforma imediatamente em uma nova cobrança, você pode perder a oportunidade de reconhecer o próprio progresso. Aprender a celebrar os resultados também faz parte da realização.\n\nNa perspectiva de Seligman, a realização não está apenas em conquistar objetivos, mas também em reconhecer o valor do percurso e experimentar satisfação com os resultados alcançados.",
+  "A-C": "Realização — Resultado 3: Insatisfação com as conquistas\nVocê parece ter dificuldade em reconhecer suas realizações como motivos legítimos de satisfação. Mesmo quando alcança objetivos importantes, pode surgir a impressão de que poderia ter feito mais, de que o resultado ficou aquém do esperado ou de que ainda falta algo para considerar a conquista verdadeiramente válida.\n\nEssa postura pode estar relacionada a expectativas elevadas, autocobrança ou dificuldade em reconhecer o próprio progresso.\n\nSeus pontos fortes\n- Desejo de crescimento e desenvolvimento pessoal.\n- Disposição para estabelecer novos desafios.\n- Capacidade de identificar aquilo que gostaria de aprimorar.\n- Busca por resultados que tenham significado pessoal.\n\nUm ponto de atenção\nQuando nenhum resultado parece suficiente, a busca por realização pode se transformar em uma sequência interminável de cobranças. Reconhecer suas conquistas não significa acomodar-se, mas permitir que o próprio esforço também produza satisfação.\n\nNa perspectiva de Seligman, a realização é uma dimensão importante do florescimento humano. Ela envolve perseguir objetivos significativos, mas também reconhecer e valorizar aquilo que foi conquistado."
+};
+  var ALTERNATIVAS={
+  "P-A": "Consigo apreciar as coisas boas que vivo. Mesmo diante das dificuldades, encontro motivos para sentir gratidão e satisfação.",
+  "P-B": "Tenho momentos de alegria, mas eles costumam ser passageiros. Logo minha atenção se volta para preocupações ou para aquilo que ainda falta.",
+  "P-C": "Tenho dificuldade de sentir satisfação duradoura. Mesmo quando algo bom acontece, raramente consigo aproveitar plenamente.",
+  "E-A": "Envolvo-me profundamente. Às vezes perco a noção do tempo porque estou inteiramente concentrado no que faço.",
+  "E-B": "Gosto de algumas atividades, mas minha atenção oscila. Frequentemente me distraio ou penso em outras coisas.",
+  "E-C": "Tenho dificuldade de encontrar atividades que realmente me envolvam. Muitas coisas parecem exigir esforço sem despertar entusiasmo.",
+  "R-A": "Tenho relações significativas, nas quais existe confiança, reciprocidade e liberdade para ser quem sou.",
+  "R-B": "Tenho pessoas importantes na minha vida, mas nem sempre consigo estabelecer a proximidade ou a profundidade que gostaria.",
+  "R-C": "Frequentemente me sinto desconectado das pessoas. Mesmo acompanhado, posso experimentar solidão ou dificuldade de criar vínculos verdadeiros.",
+  "M-A": "Sim. Tenho valores, objetivos ou convicções que dão direção à minha existência e fazem minhas escolhas terem significado.",
+  "M-B": "Tenho algumas referências e objetivos, mas nem sempre sinto que minha vida segue uma direção clara ou significativa.",
+  "M-C": "Frequentemente sinto que falta um sentido maior. Cumpro tarefas e sigo a rotina, mas tenho dificuldade de perceber para onde tudo isso me conduz.",
+  "A-A": "Consigo reconhecer meu esforço, sentir orgulho da conquista e aproveitar a satisfação de ter alcançado meu objetivo.",
+  "A-B": "Fico feliz pela conquista, mas logo começo a pensar no próximo objetivo. Tenho dificuldade de permanecer satisfeito por muito tempo.",
+  "A-C": "Mesmo quando alcanço meus objetivos, frequentemente sinto que poderia ter feito mais ou que aquilo não foi suficiente. Tenho dificuldade de reconhecer minhas próprias realizações."
+};
+  var ORDEM=["P","E","R","M","A"];
+  var processado=false;
+  function normalizar(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();}
+  function coletar(obj,out,prof){
+    if(obj==null||prof>12)return;
+    if(typeof obj==="string"){if(obj.trim())out.push(obj);return;}
+    if(typeof obj!=="object")return;
+    if(Array.isArray(obj)){obj.forEach(function(i){coletar(i,out,prof+1);});return;}
+    Object.keys(obj).forEach(function(k){
+      if(k==="title"||k==="label"||k==="question")return;
+      coletar(obj[k],out,prof+1);
     });
+  }
+  function respostasDoPayload(payload){
+    var out=[];
+    if(payload&&Array.isArray(payload.fields)){
+      payload.fields.forEach(function(f){
+        if(!f||typeof f!=="object")return;
+        if(f.answer!==undefined)coletar(f.answer,out,0);
+        if(f.value!==undefined)coletar(f.value,out,0);
+      });
+    }
+    if(!out.length&&payload)coletar(payload,out,0);
+    return out.map(normalizar);
+  }
+  function reconhecer(dimensao,respostas){
+    var encontradas=[];
+    ["A","B","C"].forEach(function(letra){
+      var chave=dimensao+"-"+letra;
+      var completo=normalizar(ALTERNATIVAS[chave]);
+      var distintivo=completo.slice(0,90);
+      var ok=respostas.some(function(r){return r.indexOf(completo)>=0||r.indexOf(distintivo)>=0;});
+      if(ok)encontradas.push(chave);
+    });
+    if(encontradas.length!==1)throw new Error("DIMENSAO_"+dimensao+"_"+encontradas.length);
+    return encontradas[0];
+  }
+  function montar(payload){
+    var respostas=respostasDoPayload(payload);
+    var chaves=ORDEM.map(function(d){return reconhecer(d,respostas);});
+    var nomes={P:"P — Emoções positivas",E:"E — Engajamento",R:"R — Relacionamentos",M:"M — Sentido",A:"A — Realização"};
+    var texto=chaves.map(function(c){return nomes[c[0]]+":\n"+TEXTOS[c];}).join("\n\n");
+    if(texto.length<200||texto.length>12000)throw new Error("TEXTO_FORA_DO_LIMITE");
+    return texto;
+  }
+  function mostrar(leitura){
+    var resultado=document.getElementById("ai-result");
+    var campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!resultado||!campo)throw new Error("ELEMENTOS_NAO_ENCONTRADOS");
+    campo.textContent=leitura;
+    resultado.classList.add("is-visible");
+    if(iframe)iframe.style.display="none";
+    var help=document.querySelector(".form-help");
+    if(help)help.style.display="none";
+    resultado.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    var nome=data.event||data.type||data.name;
+    if(nome!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload&&payload.formId&&payload.formId!=="VpJvQE")return;
+    processado=true;
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montar(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"martin-seligman-perma",texto:texto}),signal:controller.signal});
+    }).then(function(r){
+      if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");
+      mostrar(d.texto.trim());
+    }).catch(function(erro){
+      console.warn("[PERMA] Fallback para resultado comum:",erro&&erro.message?erro.message:erro);
+    }).finally(function(){clearTimeout(timer);});
   });
 })();
 </script>
