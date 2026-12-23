@@ -25,6 +25,12 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-shell{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 5px 18px #5d48200d}
 .form-shell iframe{display:block;width:100%;min-height:420px;border:0;background:transparent}
 .form-help{font: .84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
+#ai-result[hidden]{display:none!important}
+#ai-result{margin:0 0 22px;padding:clamp(18px,3vw,30px);background:#fffaf0;border:1px solid var(--gold);border-radius:12px;box-shadow:0 4px 16px #5d482012}
+#ai-result h2{font-size:1.55rem;font-weight:400;line-height:1.2;margin:0 0 8px;color:var(--green)}
+#ai-result .ai-kicker{font:600 .72rem/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8c7144;margin:0 0 8px}
+#ai-result-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#ai-result-status{font: .82rem/1.5 system-ui,sans-serif;color:var(--muted);margin-top:12px}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:480px}}
@@ -41,6 +47,12 @@ footer a{color:var(--green);margin:0 9px}
 <p>Responda pensando em como costuma agir na maior parte das situações, e não apenas em um dia específico. O resultado é uma referência para autoconhecimento, não uma classificação definitiva da sua personalidade nem uma avaliação psicológica.</p>
 </section>
 <section class="form-shell" aria-label="Seu Temperamento">
+<div id="ai-result" hidden aria-live="polite">
+<p class="ai-kicker">Leitura personalizada · Quizuai</p>
+<h2>Seu perfil em perspectiva</h2>
+<div id="ai-result-text"></div>
+<p id="ai-result-status">Leitura gerada por IA a partir das suas respostas. Material de autoconhecimento, não diagnóstico.</p>
+</div>
 <iframe data-tally-src="https://tally.so/embed/zEjP68?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Seu Temperamento"></iframe>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/zEjP68" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
@@ -49,6 +61,122 @@ footer a{color:var(--green);margin:0 9px}
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+</script>
+<script>
+/* [TEMPERAMENTO-GEMMA-INTEGRATION] */
+(function(){
+  "use strict";
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var FORM_ID="zEjP68";
+  var CAMPOS={
+    score_colerico:{id:"0357b30c-6a4b-4bde-88b8-4cdd6b52b31a",nome:"Colérico"},
+    score_sanguineo:{id:"06727548-73a9-4bf8-bd23-e04a954ec379",nome:"Sanguíneo"},
+    score_melancolico:{id:"04d5ae54-d2ec-4d00-9aba-e6d5f0828217",nome:"Melancólico"},
+    score_fleumatico:{id:"670838f8-ba7f-4d05-a95b-c65ed6d68ee7",nome:"Fleumático"}
+  };
+  var PERFIS={
+    score_colerico:"O Colérico (fogo): iniciativa, decisão, determinação e foco; desafios possíveis: impaciência e excesso de controle. Tende a render com autonomia e metas claras. Sob pressão, pode acelerar; precisa equilibrar ação com escuta.",
+    score_sanguineo:"O Sanguíneo (ar): comunicação, entusiasmo, carisma e adaptação; desafios possíveis: dispersão e impulsividade. Brilha em ambientes de troca e criatividade. Sob pressão, pode se agitar; precisa equilibrar espontaneidade com constância.",
+    score_melancolico:"O Melancólico (terra): profundidade, análise, rigor, sensibilidade e lealdade; desafios possíveis: autocrítica e preocupação excessiva. Rende com planejamento e atenção aos detalhes. Sob pressão, pode se recolher; precisa equilibrar reflexão com ação.",
+    score_fleumatico:"O Fleumático (água): serenidade, escuta, paciência e constância; desafios possíveis: adiamento e evitar conflitos. Rende em ambientes cooperativos e estáveis. Sob pressão, pode se retrair; precisa equilibrar harmonia com posicionamento."
+  };
+  var processado=false;
+  function numero(v){
+    if(typeof v==="number"&&isFinite(v))return v;
+    if(typeof v==="string"&&v.trim()!==""&&isFinite(Number(v)))return Number(v);
+    if(v&&typeof v==="object"){
+      if(v.value!==undefined)return numero(v.value);
+      if(v.answer!==undefined)return numero(v.answer);
+    }
+    return null;
+  }
+  function coletar(obj,scores,prof){
+    if(!obj||typeof obj!=="object"||prof>14)return;
+    if(Array.isArray(obj)){obj.forEach(function(x){coletar(x,scores,prof+1);});return;}
+    var rotulo=[obj.name,obj.label,obj.title,obj.key,obj.id,obj.uuid,obj.fieldId,obj.questionId].filter(function(x){return typeof x==="string";}).join(" ").toLowerCase();
+    Object.keys(CAMPOS).forEach(function(chave){
+      var campo=CAMPOS[chave];
+      if(rotulo.indexOf(chave)>=0||rotulo.indexOf(campo.id)>=0){
+        var n=numero(obj.value!==undefined?obj.value:obj.answer);
+        if(n!==null)scores[chave]=n;
+      }
+    });
+    Object.keys(obj).forEach(function(k){
+      var chave=k.toLowerCase();
+      if(CAMPOS[chave]){
+        var n=numero(obj[k]);
+        if(n!==null)scores[chave]=n;
+      }
+    });
+    Object.keys(obj).forEach(function(k){coletar(obj[k],scores,prof+1);});
+  }
+  function lerScores(payload){
+    var scores={};
+    coletar(payload,scores,0);
+    var faltantes=Object.keys(CAMPOS).filter(function(k){return typeof scores[k]!=="number";});
+    if(faltantes.length)throw new Error("SCORES_NAO_ENCONTRADOS_"+faltantes.join(","));
+    return scores;
+  }
+  function montarTexto(scores){
+    var maximo=Math.max.apply(null,Object.keys(CAMPOS).map(function(k){return scores[k];}));
+    var dominantes=Object.keys(CAMPOS).filter(function(k){return scores[k]===maximo;});
+    if(!dominantes.length)throw new Error("SEM_TEMPERAMENTO_DOMINANTE");
+    var nomes=dominantes.map(function(k){return CAMPOS[k].nome;});
+    var linhas=[
+      "QUESTIONÁRIO: Quatro Temperamentos — Quizuai.",
+      "OBJETIVO: produzir uma leitura clara, acolhedora e específica, sem tratar a teoria histórica como ciência ou diagnóstico.",
+      "RESULTADO: "+(nomes.length>1?"EMPATE entre "+nomes.join(" e "):nomes[0])+".",
+      "PONTUAÇÕES (calculadas pelo próprio formulário):",
+      "Colérico: "+scores.score_colerico,
+      "Sanguíneo: "+scores.score_sanguineo,
+      "Melancólico: "+scores.score_melancolico,
+      "Fleumático: "+scores.score_fleumatico,
+      "",
+      "DESCRIÇÕES DE REFERÊNCIA DOS PERFIS MAIS ALTOS:"
+    ];
+    dominantes.forEach(function(k){linhas.push(PERFIS[k]);});
+    linhas.push("");
+    linhas.push("INSTRUÇÕES IMPORTANTES: se houver empate, considere todos os temperamentos empatados como igualmente centrais; não escolha um vencedor artificial nem descarte um deles. Explique como os perfis se combinam, onde se complementam e onde podem gerar tensões. Se houver um único maior resultado, trate-o como tendência predominante e mencione os demais apenas se a pontuação sugerir proximidade. Não invente traços nem apresente a classificação como diagnóstico. Escreva em português brasileiro, diretamente para a pessoa, com nuances, pontos fortes, desafios e uma orientação prática. Evite repetir mecanicamente os números.");
+    return linhas.join("\n");
+  }
+  function mostrar(leitura){
+    var painel=document.getElementById("ai-result");
+    var campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!painel||!campo)throw new Error("PAINEL_NAO_ENCONTRADO");
+    campo.textContent=leitura;
+    painel.hidden=false;
+    if(iframe)iframe.style.display="none";
+    var ajuda=document.querySelector(".form-help");
+    if(ajuda)ajuda.style.display="none";
+    painel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    if((data.event||data.type||data.name)!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload&&payload.formId&&payload.formId!==FORM_ID)return;
+    processado=true;
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var scores=lerScores(payload);
+      var texto=montarTexto(scores);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"seu-temperamento",texto:texto}),signal:controller.signal});
+    }).then(function(r){
+      if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");
+      mostrar(d.texto.trim());
+    }).catch(function(erro){
+      console.warn("[TEMPERAMENTO] Mantendo resultado original do Tally:",erro&&erro.message?erro.message:erro);
+    }).finally(function(){clearTimeout(timer);});
+  });
+})();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 </body>
