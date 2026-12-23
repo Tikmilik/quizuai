@@ -605,8 +605,9 @@ $('restart').addEventListener('click',()=>{reset();animateShuffle()});
 $('again').addEventListener('click',()=>{reset();animateShuffle()});
 async function gemmaReading(){
   const p=payload();
-  const linhas=p.cards.map(c=>`${c.order}. ${c.position}: ${c.card}.`).join(' ');
-  const texto=`Leitura de tarô na Cruz Celta, sem cartas invertidas. ${p.question?`Pergunta do consulente: ${p.question}. `:'Sem pergunta formulada, leitura geral do momento. '}Cartas escolhidas pelo consulente, na ordem de escolha e posição: ${linhas} Interprete a mesa inteira em texto corrido, embasado na tradição do tarô e no significado de cada carta na sua posição, com a segunda carta cruzada sobre a primeira como desafio. Não invente carta não tirada, não prometa futuro factual, fale com acolhimento e profundidade.`;
+  const papeis=['o coração da questão, aquilo que o consulente vive agora','a carta cruzada sobre a primeira, o que atravessa e desafia a situação','a raiz profunda, o fundamento sobre o qual a questão se apoia','o que ficou para trás e ainda influencia o presente','aquilo que o consulente busca, deseja e pode alcançar','o movimento que se aproxima e já começa a se desenhar','a atitude do consulente diante da questão, seu jeito de se colocar','as pessoas e circunstâncias ao redor, o clima em que a questão se move','o que o consulente espera e, ao mesmo tempo, teme','a tendência de conclusão, para onde a mesa aponta'];
+  const linhas=p.cards.map((c,i)=>`Na posição de ${c.position.toLowerCase()}, que representa ${papeis[i]}, está a carta ${c.card}.`).join(' ');
+  const texto=`A mesa da Cruz Celta foi montada sem cartas invertidas, a partir das cartas escolhidas pelo consulente na ordem em que foram tiradas, e pede uma leitura do conjunto em texto corrido, acolhedor e profundo, embasada na tradição do tarô e no significado de cada carta na posição que ocupa, sem prometer futuro factual. ${p.question?`A pergunta apresentada pelo consulente foi: ${p.question}`:'Não houve pergunta formulada, é uma leitura geral do momento.'} ${linhas}`;
   const btn=$('read'); btn.disabled=true;
   $('reading').innerHTML='<p>Contemplando a disposição das cartas…</p>';
   $('reading').classList.add('visible');
