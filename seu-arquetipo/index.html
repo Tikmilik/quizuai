@@ -25,6 +25,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-shell{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 5px 18px #5d48200d}
 .form-shell iframe{display:block;width:100%;min-height:420px;border:0;background:transparent}
 .form-help{font: .84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
+.ai-result{display:none;margin:0 auto;padding:clamp(18px,4vw,42px);max-width:760px;color:var(--ink)}
+.ai-result.is-visible{display:block}
+.ai-result h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;font-weight:400;margin:0 0 22px;color:var(--green)}
+.ai-result-text{font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.75;white-space:pre-line}
+.ai-result-note{font:.75rem/1.4 system-ui,sans-serif;color:var(--muted);margin-top:24px}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:480px}}
@@ -42,6 +47,11 @@ footer a{color:var(--green);margin:0 9px}
 </section>
 <section class="form-shell" aria-label="Seu Arquétipo">
 <iframe data-tally-src="https://tally.so/embed/zE7bVa?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Seu Arquétipo"></iframe>
+<section class="ai-result" id="ai-result" aria-live="polite" aria-label="Leitura reformulada">
+<h2>O arquétipo que guia sua história</h2>
+<div class="ai-result-text" id="ai-result-text"></div>
+<p class="ai-result-note">Leitura reformulada com apoio de inteligência artificial.</p>
+</section>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/zE7bVa" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
 </article>
@@ -49,6 +59,120 @@ footer a{color:var(--green);margin:0 9px}
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+</script>
+<script>
+(function(){
+  "use strict";
+  // Mapa na página do Seu Arquétipo, no mesmo jeito do Seligman (23/12/2026).
+  // Fonte dos textos: Tally zE7bVa, transcritos em 23/12/2026. Se um texto mudar no Tally, atualizar aqui.
+  // O formulário não tem campo calculado de texto: são 31 scores numéricos e 31 blocos
+  // estáticos exibidos quando o score é maior ou igual a todos os outros do grupo.
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var INTRO="Que bom que chegou até aqui! Esta jornada revelou um pouco mais sobre os arquétipos que moldam a sua narrativa única.\n\nLembre-se: este é um exercício de autoconhecimento e uma ferramenta de reflexão pessoal, não um diagnóstico psicológico formal. Use os insights aqui encontrados para entender melhor as suas motivações e caminhos.\n\nAproveite essa nova perspectiva sobre a sua própria história.";
+  var GRUPOS=[["Motivação Central", [["score_seguranca", "Parabéns pela sua dedicação à segurança. Seu caminho é guiado pela busca de estabilidade e confiança."], ["score_liberdade", "Sua jornada é marcada pela liberdade, um movimento constante em busca de independência e novos ares."], ["score_pertencimento", "O que guia seus passos é o senso de pertencimento e a busca por conexões profundas com o próximo."], ["score_realizacao", "Sua motivação vem da realização e do desejo genuíno de concretizar seus objetivos e deixar uma marca pessoal."], ["score_conhecimento", "A busca pelo conhecimento é o farol que ilumina suas decisões e a sua sede por entender o mundo."], ["score_transformacao", "Você é movido pela transformação, sempre pronto para evoluir e abraçar as mudanças necessárias."], ["score_expressao", "A expressão criativa é o seu motor, transformando o que sente em algo novo e original."]]], ["Arquétipo Dominante", [["score_inocente_dom", "Você carrega a pureza e o otimismo do Inocente, buscando a simplicidade e a felicidade autêntica."], ["score_realista_dom", "Sua essência Realista traz os pés no chão, focando no que é prático e palpável para viver bem."], ["score_heroi_dom", "A força do Herói guia suas ações, sempre em busca de superação e do combate ao que impede o progresso."], ["score_cuidador_dom", "O instinto Cuidador define quem você é, sempre estendendo a mão para proteger e zelar pelo outro."], ["score_explorador_dom", "Seu espírito Explorador não conhece limites, em uma busca incessante por liberdade e novas experiências."], ["score_amante_dom", "A paixão do Amante é a sua bússola, buscando conexão, beleza e prazer em tudo o que faz."], ["score_sabio_dom", "Sua inteligência analítica de Sábio ajuda a discernir a verdade em meio ao ruído, buscando sempre o conhecimento."], ["score_mago_dom", "A energia do Mago é sua maior aliada, transformando ideias em realidade e enxergando além do óbvio."], ["score_rebelde_dom", "O inconformismo do Rebelde te impulsiona a questionar o status quo e buscar novas formas de ser e agir."], ["score_criador_dom", "Seu lado Criador é uma fonte inesgotável de inventividade, dando forma ao que antes só existia na mente."], ["score_governante_dom", "A habilidade do Governante em organizar e liderar torna o seu caminho claro, buscando ordem e propósito."], ["score_bobo_dom", "A leveza do Bobo transforma a vida em um jogo, trazendo alegria e descontração aos desafios do dia a dia."]]], ["Influência Complementar", [["score_inocente_inf", "O Inocente complementa sua história trazendo a leveza necessária para valorizar as coisas simples."], ["score_realista_inf", "Sua face Realista traz equilíbrio, garantindo que o seu idealismo encontre o chão da realidade."], ["score_heroi_inf", "O Herói completa suas ações com determinação, reforçando sua coragem diante dos desafios."], ["score_cuidador_inf", "A presença do Cuidador traz o equilíbrio empático, garantindo que o progresso não esqueça do outro."], ["score_explorador_inf", "O Explorador adiciona uma pitada de aventura, mantendo sua mente aberta ao que é novo."], ["score_amante_inf", "A energia do Amante traz harmonia, valorizando as conexões e o apreço pela beleza ao seu redor."], ["score_sabio_inf", "A visão do Sábio traz profundidade, ajudando a integrar novas perspectivas ao seu entendimento."], ["score_mago_inf", "O Mago traz o toque de intuição, permitindo que você visualize possibilidades que outros ainda não veem."], ["score_rebelde_inf", "A audácia do Rebelde traz força, desafiando a acomodação e impulsionando a renovação."], ["score_criador_inf", "O Criador traz o toque de originalidade, incentivando você a deixar a sua marca única."], ["score_governante_inf", "A liderança do Governante traz foco e estrutura, ajudando a organizar seus passos complementares."], ["score_bobo_inf", "A alegria do Bobo suaviza o caminho, lembrando-o de que a jornada deve ser vivida com bom humor."]]]];
+  var ORDEM=[];
+  GRUPOS.forEach(function(g){g[1].forEach(function(par){ORDEM.push(par[0]);});});
+  var processado=false;
+  function numero(v){
+    if(typeof v==="number"&&isFinite(v))return v;
+    if(typeof v==="string"&&v.trim()!==""&&isFinite(Number(v)))return Number(v);
+    if(v&&typeof v==="object"){
+      if(v.answer!==undefined)return numero(v.answer);
+      if(v.value!==undefined)return numero(v.value);
+    }
+    return null;
+  }
+  function coletarNomeados(obj,scores,prof){
+    if(!obj||typeof obj!=="object"||prof>12)return;
+    if(Array.isArray(obj)){obj.forEach(function(i){coletarNomeados(i,scores,prof+1);});return;}
+    Object.keys(obj).forEach(function(k){
+      var m=k.match(/score_[a-z_]+/);
+      if(m&&ORDEM.indexOf(m[0])>=0){
+        var n=numero(obj[k]);
+        if(n!==null)scores[m[0]]=n;
+      }
+    });
+    var rotulo=[obj.name,obj.label,obj.title,obj.key,obj.id].filter(function(x){return typeof x==="string";}).join(" ");
+    var m2=rotulo.match(/score_[a-z_]+/);
+    if(m2&&ORDEM.indexOf(m2[0])>=0){
+      var n2=numero(obj.answer!==undefined?obj.answer:obj.value);
+      if(n2!==null)scores[m2[0]]=n2;
+    }
+    Object.keys(obj).forEach(function(k){coletarNomeados(obj[k],scores,prof+1);});
+  }
+  function scoresDoPayload(payload){
+    var scores={};
+    coletarNomeados(payload,scores,0);
+    if(Object.keys(scores).length===ORDEM.length)return scores;
+    // Reserva: respostas na ordem das perguntas, ignorando campos de score.
+    if(payload&&Array.isArray(payload.fields)){
+      var respostas=[];
+      payload.fields.forEach(function(f){
+        if(!f||typeof f!=="object")return;
+        var rotulo=[f.name,f.label,f.title,f.key].filter(function(x){return typeof x==="string";}).join(" ");
+        if(/score_/.test(rotulo))return;
+        var n=numero(f.answer!==undefined?f.answer:f.value);
+        if(n!==null)respostas.push(n);
+      });
+      if(respostas.length>=ORDEM.length){
+        var porOrdem={};
+        ORDEM.forEach(function(chave,i){porOrdem[chave]=respostas[i];});
+        return porOrdem;
+      }
+    }
+    throw new Error("SCORES_INCOMPLETOS_"+Object.keys(scores).length);
+  }
+  function montar(payload){
+    var scores=scoresDoPayload(payload);
+    var partes=[INTRO];
+    GRUPOS.forEach(function(grupo){
+      var maximo=Math.max.apply(null,grupo[1].map(function(par){return scores[par[0]];}));
+      var escolhidos=grupo[1].filter(function(par){return scores[par[0]]>=maximo;})
+        .map(function(par){return par[1];});
+      partes.push(grupo[0]+":\n"+escolhidos.join("\n"));
+    });
+    var texto=partes.join("\n\n");
+    if(texto.length<200||texto.length>12000)throw new Error("TEXTO_FORA_DO_LIMITE");
+    return texto;
+  }
+  function mostrar(leitura){
+    var resultado=document.getElementById("ai-result");
+    var campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!resultado||!campo)throw new Error("ELEMENTOS_NAO_ENCONTRADOS");
+    campo.textContent=leitura;
+    resultado.classList.add("is-visible");
+    if(iframe)iframe.style.display="none";
+    var help=document.querySelector(".form-help");
+    if(help)help.style.display="none";
+    resultado.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    var nome=data.event||data.type||data.name;
+    if(nome!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload&&payload.formId&&payload.formId!=="zE7bVa")return;
+    processado=true;
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montar(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"seu-arquetipo",texto:texto}),signal:controller.signal});
+    }).then(function(r){
+      if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");
+      mostrar(d.texto.trim());
+    }).catch(function(erro){
+      console.warn("[ARQUETIPO] Fallback para resultado comum:",erro&&erro.message?erro.message:erro);
+    }).finally(function(){clearTimeout(timer);});
+  });
+})();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 </body>
