@@ -27,6 +27,13 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-help{font:.84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
+
+.ai-result{margin:0 0 24px;padding:clamp(18px,4vw,30px);background:var(--paper);border:1px solid var(--gold);border-radius:16px;box-shadow:0 5px 18px #5d48200d}
+.ai-result[hidden]{display:none}
+.ai-result h2{margin:0 0 14px;font-size:1.5rem;font-weight:400}
+.ai-result-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-result-note{font: .82rem/1.5 system-ui,sans-serif;color:var(--muted);margin-top:18px}
+
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:680px}}
 </style>
 </head>
@@ -40,6 +47,7 @@ footer a{color:var(--green);margin:0 9px}
 <p>Inspirado nas reflexões do psiquiatra R. D. Laing, este exercício convida você a questionar ideias sobre normalidade, identidade e a maneira como as relações humanas influenciam nossa experiência de nós mesmos.</p>
 <p>Observe como expectativas sociais, julgamentos e relações familiares podem afetar a forma como você compreende a si mesmo e aos outros. Não é um teste psicológico nem oferece diagnósticos: é um convite à reflexão.</p>
 </section>
+<section id="ai-result" class="ai-result" aria-live="polite" hidden><h2>Sua leitura integrada</h2><div id="ai-result-text" class="ai-result-text"></div><p class="ai-result-note">Leitura reflexiva gerada por inteligência artificial a partir das suas respostas. Não constitui avaliação clínica ou diagnóstico.</p></section>
 <section class="form-shell" aria-label="Questionário inspirado em R. D. Laing">
 <iframe data-tally-src="https://tally.so/embed/rDl5Vl?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="O que parece não é? — Um exercício de percepção inspirado em R. D. Laing"></iframe>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/rDl5Vl" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
@@ -47,6 +55,118 @@ footer a{color:var(--green);margin:0 9px}
 </article>
 <footer>© 2026 Quizuai · <a href="/privacidade/">Política de Privacidade</a><a href="/termos/">Termos de Uso</a></footer>
 </main>
+
+<script>
+/* [LAING-GEMMA-INTEGRATION] */
+(function(){
+  "use strict";
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var FORM_ID="rDl5Vl";
+  var QUESTOES=[
+    {id:"5e705378-a1b8-4a8a-8409-705a41bd6673",nome:"O cidadão exemplar",tema:"adaptação, responsabilidade, aprovação social e harmonia"},
+    {id:"3c4b0fbf-0ae6-4eb8-986f-0ea9ce57c221",nome:"O inconformado",tema:"rebeldia, autonomia, solitude e autenticidade"},
+    {id:"b44c7157-e65d-4538-a4b3-3a5130386857",nome:"A pessoa boa",tema:"cuidado, proteção, sacrifício e possíveis limites entre cuidado e controle"},
+    {id:"35944055-6666-4c99-9ae4-460ed21d6c89",nome:"Aquele tipo de gente",tema:"afinidade, convivência, diferenças e tolerância"},
+    {id:"8585f32b-889a-4cd1-a3fb-b9cf683d6af5",nome:"Aquele povo bem-sucedido",tema:"comparação social, status, reconhecimento e preservação da identidade"},
+    {id:"0d89292c-1431-4f49-84e8-a9382dd1f8af",nome:"Quando sua experiência é questionada",tema:"experiência subjetiva, validação, silêncio e relações familiares"}
+  ];
+  var processado=false;
+  function normalizar(v){return String(v).toLowerCase();}
+  function respostaTexto(v){
+    if(v===null||v===undefined)return "";
+    if(typeof v==="string"||typeof v==="number")return String(v).trim();
+    if(Array.isArray(v))return v.map(respostaTexto).filter(Boolean).join("; ");
+    if(typeof v==="object"){
+      if(typeof v.label==="string")return v.label.trim();
+      if(typeof v.text==="string")return v.text.trim();
+      if(typeof v.value==="string"||typeof v.value==="number")return String(v.value).trim();
+      if(typeof v.answer==="string"||typeof v.answer==="number")return String(v.answer).trim();
+      if(Array.isArray(v.value))return respostaTexto(v.value);
+      if(Array.isArray(v.answer))return respostaTexto(v.answer);
+    }
+    return "";
+  }
+  function procurar(obj,id,prof){
+    if(!obj||typeof obj!=="object"||prof>16)return "";
+    if(Array.isArray(obj)){
+      for(var i=0;i<obj.length;i++){var achado=procurar(obj[i],id,prof+1);if(achado)return achado;}
+      return "";
+    }
+    var chaves=["key","id","uuid","fieldId","field_id","questionId","question_id","questionUuid","question_uuid"];
+    for(var k=0;k<chaves.length;k++){
+      if(typeof obj[chaves[k]]==="string"&&normalizar(obj[chaves[k]])===normalizar(id)){
+        var v=obj.value!==undefined?obj.value:(obj.answer!==undefined?obj.answer:(obj.response!==undefined?obj.response:obj));
+        var t=respostaTexto(v);if(t)return t;
+      }
+    }
+    if(Object.prototype.hasOwnProperty.call(obj,id)){
+      var direto=respostaTexto(obj[id]);if(direto)return direto;
+    }
+    var keys=Object.keys(obj);
+    for(var j=0;j<keys.length;j++){
+      if(normalizar(keys[j])===normalizar(id)){
+        var porChave=respostaTexto(obj[keys[j]]);if(porChave)return porChave;
+      }
+    }
+    for(var n=0;n<keys.length;n++){
+      var sub=obj[keys[n]];
+      if(sub&&typeof sub==="object"){
+        var resultado=procurar(sub,id,prof+1);if(resultado)return resultado;
+      }
+    }
+    return "";
+  }
+  function montarTexto(payload){
+    var respostas=[];
+    QUESTOES.forEach(function(q,i){
+      var resposta=procurar(payload,q.id,0);
+      if(!resposta)throw new Error("RESPOSTA_NAO_LOCALIZADA_"+(i+1));
+      respostas.push({numero:i+1,titulo:q.nome,tema:q.tema,resposta:resposta});
+    });
+    var linhas=[
+      "QUESTIONÁRIO: O que parece não é? — exercício de percepção inspirado em R. D. Laing (Quizuai).",
+      "OBJETIVO: produzir uma leitura integrada das seis respostas, considerando como a pessoa percebe normalidade, autenticidade, relações, expectativas sociais e validação da própria experiência.",
+      "REFERENCIAL: inspiração nas reflexões de R. D. Laing sobre experiência subjetiva, identidade, relações e expectativas sociais. Não atribua a Laing ideias simplificadas ou diagnósticos.",
+      "",
+      "RESPOSTAS DA PESSOA:"
+    ];
+    respostas.forEach(function(r){linhas.push(r.numero+". "+r.titulo+" ("+r.tema+")\nResposta escolhida: "+r.resposta);});
+    linhas.push("");
+    linhas.push("INSTRUÇÕES: faça uma leitura conjunta, não seis mini-diagnósticos. Identifique convergências, tensões e possíveis padrões entre as respostas. Considere as alternativas como pistas de reflexão, não como prova de traços fixos, motivações ocultas ou acontecimentos biográficos. Não presuma que a pessoa seja rebelde, adaptada, controladora, insegura ou vítima de relações disfuncionais apenas por uma resposta. Evite patologizar comportamentos, fazer diagnóstico ou afirmar fatos sobre a família. Reconheça que cuidado pode ser genuíno e também pode se tornar invasivo; que adaptação pode ser saudável ou custar autenticidade; que autonomia pode ser liberdade ou defesa; e que diferenças podem enriquecer ou dificultar vínculos, dependendo do contexto.");
+    linhas.push("ESTRUTURA: dê um título expressivo; apresente a leitura integrada; destaque recursos e possibilidades da pessoa; aponte uma ou duas tensões para reflexão sem tom acusatório; conclua com uma pergunta aberta e significativa. Escreva em português brasileiro, com profundidade, clareza, respeito e sem jargão excessivo. Não mencione pontuações, pois este formulário não calcula uma escala quantitativa. Não escolha um perfil vencedor: as seis respostas devem ser consideradas em conjunto.");
+    return linhas.join("\n");
+  }
+  function mostrar(leitura){
+    var painel=document.getElementById("ai-result"),campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!painel||!campo)throw new Error("PAINEL_NAO_ENCONTRADO");
+    campo.textContent=leitura;
+    painel.hidden=false;
+    if(iframe)iframe.style.display="none";
+    var ajuda=document.querySelector(".form-help");if(ajuda)ajuda.style.display="none";
+    painel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    if((data.event||data.type||data.name)!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload.formId&&payload.formId!==FORM_ID)return;
+    processado=true;
+    var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montarTexto(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"r-d-laing",texto:texto}),signal:controller.signal});
+    }).then(function(r){if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);return r.json();})
+      .then(function(d){if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");mostrar(d.texto.trim());})
+      .catch(function(e){console.warn("[LAING] Mantendo o resultado original do Tally:",e&&e.message?e.message:e);})
+      .finally(function(){clearTimeout(timer);});
+  });
+})();
+</script>
+
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
 </script>
