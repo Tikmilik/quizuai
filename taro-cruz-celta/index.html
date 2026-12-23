@@ -605,25 +605,23 @@ $('restart').addEventListener('click',()=>{reset();animateShuffle()});
 $('again').addEventListener('click',()=>{reset();animateShuffle()});
 async function gemmaReading(){
   const p=payload();
-  const papeis=['o coração da questão, aquilo que o consulente vive agora','a carta cruzada sobre a primeira, o que atravessa e desafia a situação','a raiz profunda, o fundamento sobre o qual a questão se apoia','o que ficou para trás e ainda influencia o presente','aquilo que o consulente busca, deseja e pode alcançar','o movimento que se aproxima e já começa a se desenhar','a atitude do consulente diante da questão, seu jeito de se colocar','as pessoas e circunstâncias ao redor, o clima em que a questão se move','o que o consulente espera e, ao mesmo tempo, teme','a tendência de conclusão, para onde a mesa aponta'];
-  const linhas=p.cards.map((c,i)=>`Na posição de ${c.position.toLowerCase()}, que representa ${papeis[i]}, está a carta ${c.card}.`).join(' ');
-  const texto=`A mesa da Cruz Celta foi montada sem cartas invertidas, a partir das cartas escolhidas pelo consulente na ordem em que foram tiradas, e pede uma leitura do conjunto em texto corrido, acolhedor e profundo, embasada na tradição do tarô e no significado de cada carta na posição que ocupa, sem prometer futuro factual. ${p.question?`A pergunta apresentada pelo consulente foi: ${p.question}`:'Não houve pergunta formulada, é uma leitura geral do momento.'} ${linhas}`;
   const btn=$('read'); btn.disabled=true;
   $('reading').innerHTML='<p>Contemplando a disposição das cartas…</p>';
   $('reading').classList.add('visible');
   try{
     const ctrl=new AbortController();
     const timer=setTimeout(()=>ctrl.abort(),45000);
-    const resp=await fetch('https://quizuai-reformulador.quizuai.workers.dev/reformular',{
+    const resp=await fetch('https://quizuai-reformulador.quizuai.workers.dev/taro',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({quiz:'taro-cruz-celta',texto}),signal:ctrl.signal});
+      body:JSON.stringify({pergunta:p.question,cartas:p.cards.map(c=>({ordem:c.order,posicao:c.position,carta:c.card}))}),
+      signal:ctrl.signal});
     clearTimeout(timer);
     const data=await resp.json();
-    const leitura=data&&(data.texto||data.leitura||data.resultado);
+    const leitura=data&&(data.leitura||data.texto);
     if(!resp.ok||!data.ok||!leitura)throw new Error('sem leitura');
     const q=p.question?`<p class="reading-question">Pergunta apresentada: “${escapeHtml(p.question)}”</p>`:'';
     const paras=String(leitura).split(/\n\s*\n/).map(t=>`<p>${escapeHtml(t.trim())}</p>`).join('');
-    $('reading').innerHTML=q+paras+'<p style="font-size:15px;color:#a995a4">Leitura reformulada com apoio de inteligência artificial.</p>';
+    $('reading').innerHTML=q+paras+'<p style="font-size:15px;color:#a995a4">Leitura de reflexão com apoio de inteligência artificial. Não substitui uma consulta com um tarólogo.</p>';
     $('reading').scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth',block:'nearest'});
   }catch(_e){
     localReading();
