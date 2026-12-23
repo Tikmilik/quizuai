@@ -25,6 +25,7 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-shell{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,28px);box-shadow:0 5px 18px #5d48200d}
 .form-shell iframe{display:block;width:100%;min-height:420px;border:0;background:transparent}
 .form-help{font: .84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
+#ai-result{display:none;margin-top:24px;padding:clamp(20px,4vw,34px);background:var(--paper);border:1px solid var(--gold);border-radius:16px;box-shadow:0 5px 18px #5d48200d}#ai-result.is-visible{display:block}#ai-result h2{font-size:1.7rem;font-weight:400;margin:0 0 16px}#ai-result-text{white-space:pre-wrap;font-size:1.04rem;line-height:1.8}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:480px}}
@@ -44,11 +45,177 @@ footer a{color:var(--green);margin:0 9px}
 <iframe data-tally-src="https://tally.so/embed/X50lLj?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Jornada Junguiana"></iframe>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/X50lLj" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
+<section id="ai-result" aria-live="polite" aria-label="Sua leitura junguiana"><h2>Seu retrato junguiano</h2><div id="ai-result-text"></div></section>
 </article>
 <footer>© 2026 Quizuai · <a href="/privacidade/">Política de Privacidade</a><a href="/termos/">Termos de Uso</a></footer>
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+(function(){
+  var FORM_ID="X50lLj";
+  var CAMPOS={
+    persona:[
+      ["persona_integrada","4261e28c-7502-4607-a6db-f5f723f24561"],
+      ["persona_adaptativa","6b0fbd9a-7f02-4973-982a-9dbc0721b14e"],
+      ["persona_defensiva","acef7a03-22bd-4499-add6-c7de51e3b313"],
+      ["persona_rigida","378028fa-d7d7-4b84-93cc-fa0372a826d0"],
+      ["persona_conciliadora","fa2307da-7e5a-4d4c-a3cd-a9d8a829e7c6"],
+      ["persona_estrategica","2a0eb4db-66ea-451a-bb77-fd156765d196"]
+    ],
+    sombra:[
+      ["sombra_inconsciente","f6c891ae-c28c-4b5c-acd6-01bc7c95ecaf"],
+      ["sombra_projetada","5dc9a112-a11b-4fc4-9d8a-4babb28c63fb"],
+      ["sombra_reprimida","f51c9ab2-5cae-4fe6-833f-719e8b0df2a7"],
+      ["sombra_integracao","66805e68-88c4-486a-bf8a-c38457fd8790"]
+    ],
+    arquetipos:[
+      ["arquetipo_sabio","e211f0da-12cc-44b7-812c-25460218537a"],
+      ["arquetipo_heroi","0b0c672a-7a5e-4664-8cbe-5171b2a9534b"],
+      ["arquetipo_cuidador","68779bf1-a568-497c-8e0e-6f817e942a67"],
+      ["arquetipo_explorador","7427933f-8e06-4530-b46d-7a57129457d3"]
+    ],
+    interior:[
+      ["interior_receptivo","244400de-c0fc-4eb0-a1fe-31655ed7677a"],
+      ["interior_diretivo","acaca1c0-63a9-4a47-b4a7-56c0968c2319"],
+      ["interior_tensao","6033b773-b83c-4598-a0b0-71c3c22b2989"],
+      ["interior_integrado","3d66243f-020c-4d03-bba7-48de05863037"]
+    ],
+    complexos:[
+      ["complexo_abandono","b5fd3c35-407c-4e0b-bdee-0aaab43b8cf0"],
+      ["complexo_rejeicao","16b9719b-1bda-446b-9f0d-46bb547f3eb7"],
+      ["complexo_controle","b052fa21-ee7b-4864-ab4e-99111274df96"],
+      ["complexo_inferioridade","b04a9cff-91ac-49f7-b4bb-69984dd61266"]
+    ],
+    individuacao:[
+      ["individuacao_consciencia","44a8e7fb-f759-4993-a934-7174c528980f"],
+      ["individuacao_integracao","677fc8a9-c047-4960-a51a-3fa65dc2a1fe"],
+      ["individuacao_transformacao","204da973-dd19-4071-8ca7-31b570c99a69"],
+      ["individuacao_estagnacao","37db4a46-e592-4b86-9942-ea0cee398347"]
+    ]
+  };
+  var CONTEXTO={
+    sombra:["sombra_contextual","9c35e71a-8086-4e72-be3e-4b1ccbca4310"],
+    arquetipos:["arquetipo_contextual","403f41c3-3004-4187-aa90-c73bbfd75ca5"],
+    interior:["interior_contextual","137c43ac-63c7-450c-b4a3-82a6dd2eb13c"],
+    complexos:["complexo_contextual","8f171f55-baf1-46cd-b201-207958ff86b7"],
+    individuacao:["individuacao_contextual","64796938-e12b-4f15-b026-f8cf613ce2e0"]
+  };
+  var NOMES={
+    persona:"Persona — imagem social e adaptação",
+    sombra:"Sombra — aspectos pouco reconhecidos ou integrados",
+    arquetipos:"Arquétipos — padrões simbólicos predominantes",
+    interior:"Anima e Animus — dimensões interiores receptivas e diretivas",
+    complexos:"Complexos — núcleos emocionais mobilizadores",
+    individuacao:"Individuação — movimento atual de desenvolvimento"
+  };
+  var processado=false;
+  function normalizar(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+  function valor(v){
+    if(v===null||v===undefined)return null;
+    if(typeof v==="number"&&isFinite(v))return v;
+    if(typeof v==="string"&&v.trim()!==""&&isFinite(Number(v)))return Number(v);
+    if(typeof v==="object"){
+      if(v.answer!==undefined)return valor(v.answer);
+      if(v.value!==undefined)return valor(v.value);
+    }
+    return null;
+  }
+  function textoValor(v){
+    if(typeof v==="string")return v;
+    if(v&&typeof v==="object"){
+      if(typeof v.answer==="string")return v.answer;
+      if(typeof v.value==="string")return v.value;
+    }
+    return null;
+  }
+  function coletar(obj,scores,prof){
+    if(!obj||typeof obj!=="object"||prof>14)return;
+    if(Array.isArray(obj)){obj.forEach(function(x){coletar(x,scores,prof+1);});return;}
+    Object.keys(obj).forEach(function(k){
+      var chave=normalizar(k);
+      Object.keys(scores).forEach(function(nome){
+        if(chave===normalizar(nome)||chave===normalizar(scores[nome].id)){
+          var n=valor(obj[k]);if(n!==null)scores[nome].value=n;
+          var t=textoValor(obj[k]);if(t!==null)scores[nome].text=t;
+        }
+      });
+    });
+    var rotulos=[obj.key,obj.id,obj.fieldId,obj.field_id,obj.name,obj.label,obj.title,obj.questionUuid,obj.uuid].filter(function(x){return typeof x==="string";}).map(normalizar);
+    Object.keys(scores).forEach(function(nome){
+      if(rotulos.some(function(r){return r===normalizar(nome)||r===normalizar(scores[nome].id)||r.indexOf(normalizar(nome))>=0||r.indexOf(normalizar(scores[nome].id))>=0;})){
+        var candidato=obj.answer!==undefined?obj.answer:(obj.value!==undefined?obj.value:obj.response);
+        var n=valor(candidato);if(n!==null)scores[nome].value=n;
+        var t=textoValor(candidato);if(t!==null)scores[nome].text=t;
+      }
+    });
+    Object.keys(obj).forEach(function(k){if(k!=="title"&&k!=="label"&&k!=="question")coletar(obj[k],scores,prof+1);});
+  }
+  function montar(payload){
+    var mapa={};
+    Object.keys(CAMPOS).forEach(function(grupo){CAMPOS[grupo].forEach(function(p){mapa[p[0]]={id:p[1],value:null};});});
+    Object.keys(CONTEXTO).forEach(function(grupo){var p=CONTEXTO[grupo];mapa[p[0]]={id:p[1],value:null};});
+    var vencedores=[
+      ["persona_vencedora","efc4928d-9077-42ac-b87f-dc130558e56b"],
+      ["sombra_vencedora","a92f03fb-568a-4366-9740-319817e2c343"],
+      ["arquetipo_vencedor","3e96a968-683e-4f4b-80c7-c2ac633a75e5"],
+      ["interior_vencedor","17363759-d780-43d5-b19e-5b1e19e32dca"],
+      ["complexo_vencedor","982cf988-0d5f-47d8-96e2-1d37c9670c2d"],
+      ["individuacao_vencedor","b9ee37d3-0297-4ba1-9fcc-7c04834dfddb"]
+    ];
+    vencedores.forEach(function(p){mapa[p[0]]={id:p[1],value:null};});
+    coletar(payload,mapa,0);
+    var faltantes=[];
+    Object.keys(CAMPOS).forEach(function(grupo){CAMPOS[grupo].forEach(function(p){if(mapa[p[0]].value===null)faltantes.push(p[0]);});});
+    if(faltantes.length)throw new Error("PONTUACOES_AUSENTES: "+faltantes.join(", "));
+    var partes=[
+      "Produza uma leitura integrada e cuidadosa da Jornada Junguiana a partir dos resultados calculados abaixo.",
+      "Não trate o questionário como diagnóstico, teste clínico ou verdade definitiva sobre a pessoa. Use linguagem reflexiva, sem afirmar que descobriu conteúdos inconscientes como fatos.",
+      "Explique as seis dimensões de modo articulado, mostrando convergências, tensões e possíveis relações entre elas. Evite repetir mecanicamente os nomes dos resultados.",
+      "Quando houver empate na maior pontuação de uma dimensão, considere todas as tendências empatadas em conjunto; não escolha um vencedor artificial. Considere pontuações contextuais como nuances, não como um sétimo perfil.",
+      "Organize a resposta com título, leitura de cada uma das seis dimensões, síntese integradora e uma pergunta final de reflexão. Não prescreva tratamento nem faça diagnóstico."
+    ];
+    Object.keys(CAMPOS).forEach(function(grupo){
+      var linhas=CAMPOS[grupo].map(function(p){return p[0]+": "+mapa[p[0]].value;});
+      var maximo=Math.max.apply(null,CAMPOS[grupo].map(function(p){return mapa[p[0]].value;}));
+      var topo=CAMPOS[grupo].filter(function(p){return mapa[p[0]].value===maximo;}).map(function(p){return p[0];});
+      linhas.push("Tendência(s) de maior pontuação: "+topo.join(" + "));
+      if(CONTEXTO[grupo])linhas.push("Indicador contextual: "+(mapa[CONTEXTO[grupo][0]].value===null?"não informado":mapa[CONTEXTO[grupo][0]].value));
+      var vencedor=vencedores.find(function(p){return p[0]===grupo+"_vencedora"||p[0]===grupo+"_vencedor";});
+      if(vencedor&&mapa[vencedor[0]].text)linhas.push("Síntese calculada pelo formulário: "+mapa[vencedor[0]].text);
+      partes.push(NOMES[grupo]+"\n"+linhas.join("\n"));
+    });
+    return partes.join("\n\n");
+  }
+  function mostrar(leitura){
+    var painel=document.getElementById("ai-result"),campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!painel||!campo)throw new Error("PAINEL_DE_RESULTADO_AUSENTE");
+    campo.textContent=leitura;
+    painel.classList.add("is-visible");
+    if(iframe)iframe.style.display="none";
+    var ajuda=document.querySelector(".form-help");if(ajuda)ajuda.style.display="none";
+    painel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    if((data.event||data.type||data.name)!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload.formId&&payload.formId!==FORM_ID)return;
+    processado=true;
+    var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montar(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"jornada-junguiana",texto:texto}),signal:controller.signal});
+    }).then(function(r){if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);return r.json();})
+      .then(function(d){if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");mostrar(d.texto.trim());})
+      .catch(function(e){console.warn("[JORNADA-JUNGUIANA] Mantendo resultado original do Tally:",e&&e.message?e.message:e);})
+      .finally(function(){clearTimeout(timer);});
+  });
+})();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 </body>
