@@ -59,76 +59,42 @@ footer a{color:var(--green);margin:0 9px}
   "use strict";
   var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
   var FORM_ID="rDl5Vl";
-  // IDs reais devolvidos pelo Tally em questions[].id (confirmados na submissão de teste).
-  var QUESTOES=[
-    {id:"j5NZ09",nome:"O cidadão exemplar",tema:"adaptação, responsabilidade, aprovação social e harmonia"},
-    {id:"210Xbb",nome:"O inconformado",tema:"rebeldia, autonomia, solitude e autenticidade"},
-    {id:"x4Kr09",nome:"A pessoa boa",tema:"cuidado, proteção, sacrifício e possíveis limites entre cuidado e controle"},
-    {id:"RvpxZv",nome:"Aquele tipo de gente",tema:"afinidade, convivência, diferenças e tolerância"},
-    {id:"oKWE05",nome:"Aquele povo bem-sucedido",tema:"comparação social, status, reconhecimento e preservação da identidade"},
-    {id:"WDyELk",nome:"Quando sua experiência é questionada",tema:"experiência subjetiva, validação, silêncio e relações familiares"}
-  ];
+  // Cada alternativa identifica apenas o texto de resultado que o próprio Tally exibe.
+  // À Gemma é enviado somente o conjunto dos textos finais, sem perguntas ou respostas.
+  var RESULTADOS={"j5NZ09":{},"210Xbb":{},"x4Kr09":{},"RvpxZv":{},"oKWE05":{},"WDyELk":{}};
+  var IDS_QUESTOES=["j5NZ09","210Xbb","x4Kr09","RvpxZv","oKWE05","WDyELk"];
   var processado=false;
-  function normalizar(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/\\s+/g," ");}
-  function respostaTexto(v){
+  function normalizar(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().replace(/\\s+/g," ");}
+  function textoResposta(v){
     if(v===null||v===undefined)return "";
     if(typeof v==="string"||typeof v==="number")return String(v).trim();
-    if(Array.isArray(v))return v.map(respostaTexto).filter(Boolean).join("; ");
+    if(Array.isArray(v))return v.map(textoResposta).filter(Boolean).join("; ");
     if(typeof v==="object"){
-      if(typeof v.label==="string")return v.label.trim();
-      if(typeof v.text==="string")return v.text.trim();
-      if(typeof v.value==="string"||typeof v.value==="number")return String(v.value).trim();
-      if(Array.isArray(v.value))return respostaTexto(v.value);
-      if(typeof v.answer==="string"||typeof v.answer==="number"||Array.isArray(v.answer))return respostaTexto(v.answer);
+      if(Array.isArray(v.value))return textoResposta(v.value);
+      if(v.value!==undefined)return textoResposta(v.value);
+      if(v.label!==undefined)return textoResposta(v.label);
+      if(v.text!==undefined)return textoResposta(v.text);
     }
     return "";
   }
-  function extrairResposta(payload,q){
+  function extrairResultado(payload){
     var fields=payload&&Array.isArray(payload.fields)?payload.fields:[];
-    // Formato oficial do Tally: fields[].id/title e fields[].answer.value/raw.
-    var field=fields.find(function(f){return f&&String(f.id||"").toLowerCase()===q.id.toLowerCase();});
-    if(!field)field=fields.find(function(f){return f&&normalizar(f.title)===normalizar(q.nome);});
-    if(field){
+    var resultados=[];
+    IDS_QUESTOES.forEach(function(id){
+      var field=fields.find(function(f){return f&&String(f.id||"").toLowerCase()===id.toLowerCase();});
+      if(!field)throw new Error("CAMPO_NAO_ENCONTRADO_"+id);
       var answer=field.answer;
-      var value=answer&&answer.value!==undefined?answer.value:(answer&&answer.raw!==undefined?answer.raw:answer);
-      var text=respostaTexto(value);
-      if(text)return text;
-    }
-    // Compatibilidade com variações de payload e versões anteriores do embed.
-    return procurar(payload,q.id,0);
-  }
-  function procurar(obj,id,prof){
-    if(!obj||typeof obj!=="object"||prof>16)return "";
-    if(Array.isArray(obj)){for(var i=0;i<obj.length;i++){var a=procurar(obj[i],id,prof+1);if(a)return a;}return "";}
-    var keys=Object.keys(obj);
-    if(String(obj.id||"").toLowerCase()===id.toLowerCase()){
-      var answer=obj.answer||obj.value||obj.response;
-      var result=respostaTexto(answer&&answer.value!==undefined?answer.value:answer);
-      if(result)return result;
-    }
-    if(Object.prototype.hasOwnProperty.call(obj,id)){var direct=respostaTexto(obj[id]);if(direct)return direct;}
-    for(var j=0;j<keys.length;j++){var sub=obj[keys[j]];if(sub&&typeof sub==="object"){var found=procurar(sub,id,prof+1);if(found)return found;}}
-    return "";
-  }
-  function montarTexto(payload){
-    var respostas=[];
-    QUESTOES.forEach(function(q,i){
-      var resposta=extrairResposta(payload,q);
-      if(!resposta)throw new Error("RESPOSTA_NAO_LOCALIZADA_"+(i+1));
-      respostas.push({numero:i+1,titulo:q.nome,tema:q.tema,resposta:resposta});
+      var selected=textoResposta(answer&&answer.value!==undefined?answer.value:(answer&&answer.raw!==undefined?answer.raw:answer));
+      var choices=RESULTADOS[id]||{};
+      var result=choices[selected];
+      if(!result){
+        var key=Object.keys(choices).find(function(k){return normalizar(k)===normalizar(selected);});
+        if(key)result=choices[key];
+      }
+      if(!result)throw new Error("RESULTADO_NAO_LOCALIZADO_"+id);
+      resultados.push(result);
     });
-    var linhas=[
-      "QUESTIONÁRIO: O que parece não é? — exercício de percepção inspirado em R. D. Laing (Quizuai).",
-      "OBJETIVO: produzir uma leitura integrada das seis respostas, considerando como a pessoa percebe normalidade, autenticidade, relações, expectativas sociais e validação da própria experiência.",
-      "REFERENCIAL: inspiração nas reflexões de R. D. Laing sobre experiência subjetiva, identidade, relações e expectativas sociais. Não atribua a Laing ideias simplificadas ou diagnósticos.",
-      "",
-      "RESPOSTAS DA PESSOA — TEXTOS DAS ALTERNATIVAS ESCOLHIDAS:"
-    ];
-    respostas.forEach(function(r){linhas.push(r.numero+". "+r.titulo+" ("+r.tema+")\\nAlternativa escolhida na íntegra: "+r.resposta);});
-    linhas.push("");
-    linhas.push("INSTRUÇÕES: faça uma leitura conjunta e aprofundada a partir do conteúdo literal das seis alternativas escolhidas, não de um rótulo, pontuação ou perfil calculado. Relacione as respostas entre si; identifique convergências, tensões, contradições e nuances. Considere o texto de cada alternativa como material principal da interpretação. Não transforme uma resposta isolada em traço fixo, diagnóstico, motivação oculta ou prova de acontecimentos biográficos. Evite patologizar comportamentos. Reconheça que adaptação pode ser saudável ou custar autenticidade; autonomia pode ser liberdade ou defesa; cuidado pode ser genuíno ou tornar-se controle; e diferenças podem enriquecer ou dificultar vínculos conforme o contexto.");
-    linhas.push("ESTRUTURA: dê um título expressivo; apresente uma leitura integrada que dialogue explicitamente com aspectos concretos das respostas; destaque recursos e possibilidades; aponte tensões para reflexão sem tom acusatório; conclua com uma pergunta aberta e significativa. Escreva em português brasileiro, com profundidade, clareza, respeito e sem jargão excessivo. Não mencione pontuações, não escolha um perfil vencedor e não faça seis comentários desconectados: interprete o conjunto.");
-    return linhas.join("\\n");
+    return resultados.join("\\n\\n");
   }
   function mostrar(leitura){
     var painel=document.getElementById("ai-result"),campo=document.getElementById("ai-result-text");
@@ -151,15 +117,14 @@ footer a{color:var(--green);margin:0 9px}
     processado=true;
     var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},30000);
     Promise.resolve().then(function(){
-      var texto=montarTexto(payload);
+      var texto=extrairResultado(payload);
       return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"r-d-laing",texto:texto}),signal:controller.signal});
     }).then(function(r){if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);return r.json();})
       .then(function(d){if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");mostrar(d.texto.trim());})
-      .catch(function(e){console.warn("[LAING] Mantendo o resultado original do Tally:",e&&e.message?e.message:e);})
+      .catch(function(e){console.warn("[LAING] Resultado original do Tally mantido:",e&&e.message?e.message:e);})
       .finally(function(){clearTimeout(timer);});
   });
-})();
-</script>
+})();</script>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
 </script>
