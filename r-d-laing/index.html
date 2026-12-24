@@ -27,13 +27,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-help{font:.84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
-
 .ai-result{margin:0 0 24px;padding:clamp(18px,4vw,30px);background:var(--paper);border:1px solid var(--gold);border-radius:16px;box-shadow:0 5px 18px #5d48200d}
 .ai-result[hidden]{display:none}
 .ai-result h2{margin:0 0 14px;font-size:1.5rem;font-weight:400}
 .ai-result-text{white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-result-note{font: .82rem/1.5 system-ui,sans-serif;color:var(--muted);margin-top:18px}
-
+.ai-result-note{font:.82rem/1.5 system-ui,sans-serif;color:var(--muted);margin-top:18px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:680px}}
 </style>
 </head>
@@ -55,20 +53,20 @@ footer a{color:var(--green);margin:0 9px}
 </article>
 <footer>© 2026 Quizuai · <a href="/privacidade/">Política de Privacidade</a><a href="/termos/">Termos de Uso</a></footer>
 </main>
-
 <script>
 /* [LAING-GEMMA-INTEGRATION] */
 (function(){
   "use strict";
   var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
   var FORM_ID="rDl5Vl";
+  // IDs reais devolvidos pelo Tally em questions[].id (confirmados na submissão de teste).
   var QUESTOES=[
-    {id:"5e705378-a1b8-4a8a-8409-705a41bd6673",nome:"O cidadão exemplar",tema:"adaptação, responsabilidade, aprovação social e harmonia"},
-    {id:"3c4b0fbf-0ae6-4eb8-986f-0ea9ce57c221",nome:"O inconformado",tema:"rebeldia, autonomia, solitude e autenticidade"},
-    {id:"b44c7157-e65d-4538-a4b3-3a5130386857",nome:"A pessoa boa",tema:"cuidado, proteção, sacrifício e possíveis limites entre cuidado e controle"},
-    {id:"35944055-6666-4c99-9ae4-460ed21d6c89",nome:"Aquele tipo de gente",tema:"afinidade, convivência, diferenças e tolerância"},
-    {id:"8585f32b-889a-4cd1-a3fb-b9cf683d6af5",nome:"Aquele povo bem-sucedido",tema:"comparação social, status, reconhecimento e preservação da identidade"},
-    {id:"0d89292c-1431-4f49-84e8-a9382dd1f8af",nome:"Quando sua experiência é questionada",tema:"experiência subjetiva, validação, silêncio e relações familiares"}
+    {id:"j5NZ09",nome:"O cidadão exemplar",tema:"adaptação, responsabilidade, aprovação social e harmonia"},
+    {id:"210Xbb",nome:"O inconformado",tema:"rebeldia, autonomia, solitude e autenticidade"},
+    {id:"x4Kr09",nome:"A pessoa boa",tema:"cuidado, proteção, sacrifício e possíveis limites entre cuidado e controle"},
+    {id:"RvpxZv",nome:"Aquele tipo de gente",tema:"afinidade, convivência, diferenças e tolerância"},
+    {id:"oKWE05",nome:"Aquele povo bem-sucedido",tema:"comparação social, status, reconhecimento e preservação da identidade"},
+    {id:"WDyELk",nome:"Quando sua experiência é questionada",tema:"experiência subjetiva, validação, silêncio e relações familiares"}
   ];
   var processado=false;
   function normalizar(v){return String(v).toLowerCase();}
@@ -99,21 +97,10 @@ footer a{color:var(--green);margin:0 9px}
         var t=respostaTexto(v);if(t)return t;
       }
     }
-    if(Object.prototype.hasOwnProperty.call(obj,id)){
-      var direto=respostaTexto(obj[id]);if(direto)return direto;
-    }
+    if(Object.prototype.hasOwnProperty.call(obj,id)){var direto=respostaTexto(obj[id]);if(direto)return direto;}
     var keys=Object.keys(obj);
-    for(var j=0;j<keys.length;j++){
-      if(normalizar(keys[j])===normalizar(id)){
-        var porChave=respostaTexto(obj[keys[j]]);if(porChave)return porChave;
-      }
-    }
-    for(var n=0;n<keys.length;n++){
-      var sub=obj[keys[n]];
-      if(sub&&typeof sub==="object"){
-        var resultado=procurar(sub,id,prof+1);if(resultado)return resultado;
-      }
-    }
+    for(var j=0;j<keys.length;j++){if(normalizar(keys[j])===normalizar(id)){var porChave=respostaTexto(obj[keys[j]]);if(porChave)return porChave;}}
+    for(var n=0;n<keys.length;n++){var sub=obj[keys[n]];if(sub&&typeof sub==="object"){var resultado=procurar(sub,id,prof+1);if(resultado)return resultado;}}
     return "";
   }
   function montarTexto(payload){
@@ -140,8 +127,7 @@ footer a{color:var(--green);margin:0 9px}
     var painel=document.getElementById("ai-result"),campo=document.getElementById("ai-result-text");
     var iframe=document.querySelector('iframe[data-tally-src]');
     if(!painel||!campo)throw new Error("PAINEL_NAO_ENCONTRADO");
-    campo.textContent=leitura;
-    painel.hidden=false;
+    campo.textContent=leitura; painel.hidden=false;
     if(iframe)iframe.style.display="none";
     var ajuda=document.querySelector(".form-help");if(ajuda)ajuda.style.display="none";
     painel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -166,7 +152,6 @@ footer a{color:var(--green);margin:0 9px}
   });
 })();
 </script>
-
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
 </script>
