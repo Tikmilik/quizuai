@@ -69,7 +69,7 @@ footer a{color:var(--green);margin:0 9px}
     {id:"WDyELk",nome:"Quando sua experiência é questionada",tema:"experiência subjetiva, validação, silêncio e relações familiares"}
   ];
   var processado=false;
-  function normalizar(v){return String(v).toLowerCase();}
+  function normalizar(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/\\s+/g," ");}
   function respostaTexto(v){
     if(v===null||v===undefined)return "";
     if(typeof v==="string"||typeof v==="number")return String(v).trim();
@@ -78,35 +78,42 @@ footer a{color:var(--green);margin:0 9px}
       if(typeof v.label==="string")return v.label.trim();
       if(typeof v.text==="string")return v.text.trim();
       if(typeof v.value==="string"||typeof v.value==="number")return String(v.value).trim();
-      if(typeof v.answer==="string"||typeof v.answer==="number")return String(v.answer).trim();
       if(Array.isArray(v.value))return respostaTexto(v.value);
-      if(Array.isArray(v.answer))return respostaTexto(v.answer);
+      if(typeof v.answer==="string"||typeof v.answer==="number"||Array.isArray(v.answer))return respostaTexto(v.answer);
     }
     return "";
   }
+  function extrairResposta(payload,q){
+    var fields=payload&&Array.isArray(payload.fields)?payload.fields:[];
+    // Formato oficial do Tally: fields[].id/title e fields[].answer.value/raw.
+    var field=fields.find(function(f){return f&&String(f.id||"").toLowerCase()===q.id.toLowerCase();});
+    if(!field)field=fields.find(function(f){return f&&normalizar(f.title)===normalizar(q.nome);});
+    if(field){
+      var answer=field.answer;
+      var value=answer&&answer.value!==undefined?answer.value:(answer&&answer.raw!==undefined?answer.raw:answer);
+      var text=respostaTexto(value);
+      if(text)return text;
+    }
+    // Compatibilidade com variações de payload e versões anteriores do embed.
+    return procurar(payload,q.id,0);
+  }
   function procurar(obj,id,prof){
     if(!obj||typeof obj!=="object"||prof>16)return "";
-    if(Array.isArray(obj)){
-      for(var i=0;i<obj.length;i++){var achado=procurar(obj[i],id,prof+1);if(achado)return achado;}
-      return "";
-    }
-    var chaves=["key","id","uuid","fieldId","field_id","questionId","question_id","questionUuid","question_uuid"];
-    for(var k=0;k<chaves.length;k++){
-      if(typeof obj[chaves[k]]==="string"&&normalizar(obj[chaves[k]])===normalizar(id)){
-        var v=obj.value!==undefined?obj.value:(obj.answer!==undefined?obj.answer:(obj.response!==undefined?obj.response:obj));
-        var t=respostaTexto(v);if(t)return t;
-      }
-    }
-    if(Object.prototype.hasOwnProperty.call(obj,id)){var direto=respostaTexto(obj[id]);if(direto)return direto;}
+    if(Array.isArray(obj)){for(var i=0;i<obj.length;i++){var a=procurar(obj[i],id,prof+1);if(a)return a;}return "";}
     var keys=Object.keys(obj);
-    for(var j=0;j<keys.length;j++){if(normalizar(keys[j])===normalizar(id)){var porChave=respostaTexto(obj[keys[j]]);if(porChave)return porChave;}}
-    for(var n=0;n<keys.length;n++){var sub=obj[keys[n]];if(sub&&typeof sub==="object"){var resultado=procurar(sub,id,prof+1);if(resultado)return resultado;}}
+    if(String(obj.id||"").toLowerCase()===id.toLowerCase()){
+      var answer=obj.answer||obj.value||obj.response;
+      var result=respostaTexto(answer&&answer.value!==undefined?answer.value:answer);
+      if(result)return result;
+    }
+    if(Object.prototype.hasOwnProperty.call(obj,id)){var direct=respostaTexto(obj[id]);if(direct)return direct;}
+    for(var j=0;j<keys.length;j++){var sub=obj[keys[j]];if(sub&&typeof sub==="object"){var found=procurar(sub,id,prof+1);if(found)return found;}}
     return "";
   }
   function montarTexto(payload){
     var respostas=[];
     QUESTOES.forEach(function(q,i){
-      var resposta=procurar(payload,q.id,0);
+      var resposta=extrairResposta(payload,q);
       if(!resposta)throw new Error("RESPOSTA_NAO_LOCALIZADA_"+(i+1));
       respostas.push({numero:i+1,titulo:q.nome,tema:q.tema,resposta:resposta});
     });
@@ -115,13 +122,13 @@ footer a{color:var(--green);margin:0 9px}
       "OBJETIVO: produzir uma leitura integrada das seis respostas, considerando como a pessoa percebe normalidade, autenticidade, relações, expectativas sociais e validação da própria experiência.",
       "REFERENCIAL: inspiração nas reflexões de R. D. Laing sobre experiência subjetiva, identidade, relações e expectativas sociais. Não atribua a Laing ideias simplificadas ou diagnósticos.",
       "",
-      "RESPOSTAS DA PESSOA:"
+      "RESPOSTAS DA PESSOA — TEXTOS DAS ALTERNATIVAS ESCOLHIDAS:"
     ];
-    respostas.forEach(function(r){linhas.push(r.numero+". "+r.titulo+" ("+r.tema+")\nResposta escolhida: "+r.resposta);});
+    respostas.forEach(function(r){linhas.push(r.numero+". "+r.titulo+" ("+r.tema+")\\nAlternativa escolhida na íntegra: "+r.resposta);});
     linhas.push("");
-    linhas.push("INSTRUÇÕES: faça uma leitura conjunta, não seis mini-diagnósticos. Identifique convergências, tensões e possíveis padrões entre as respostas. Considere as alternativas como pistas de reflexão, não como prova de traços fixos, motivações ocultas ou acontecimentos biográficos. Não presuma que a pessoa seja rebelde, adaptada, controladora, insegura ou vítima de relações disfuncionais apenas por uma resposta. Evite patologizar comportamentos, fazer diagnóstico ou afirmar fatos sobre a família. Reconheça que cuidado pode ser genuíno e também pode se tornar invasivo; que adaptação pode ser saudável ou custar autenticidade; que autonomia pode ser liberdade ou defesa; e que diferenças podem enriquecer ou dificultar vínculos, dependendo do contexto.");
-    linhas.push("ESTRUTURA: dê um título expressivo; apresente a leitura integrada; destaque recursos e possibilidades da pessoa; aponte uma ou duas tensões para reflexão sem tom acusatório; conclua com uma pergunta aberta e significativa. Escreva em português brasileiro, com profundidade, clareza, respeito e sem jargão excessivo. Não mencione pontuações, pois este formulário não calcula uma escala quantitativa. Não escolha um perfil vencedor: as seis respostas devem ser consideradas em conjunto.");
-    return linhas.join("\n");
+    linhas.push("INSTRUÇÕES: faça uma leitura conjunta e aprofundada a partir do conteúdo literal das seis alternativas escolhidas, não de um rótulo, pontuação ou perfil calculado. Relacione as respostas entre si; identifique convergências, tensões, contradições e nuances. Considere o texto de cada alternativa como material principal da interpretação. Não transforme uma resposta isolada em traço fixo, diagnóstico, motivação oculta ou prova de acontecimentos biográficos. Evite patologizar comportamentos. Reconheça que adaptação pode ser saudável ou custar autenticidade; autonomia pode ser liberdade ou defesa; cuidado pode ser genuíno ou tornar-se controle; e diferenças podem enriquecer ou dificultar vínculos conforme o contexto.");
+    linhas.push("ESTRUTURA: dê um título expressivo; apresente uma leitura integrada que dialogue explicitamente com aspectos concretos das respostas; destaque recursos e possibilidades; aponte tensões para reflexão sem tom acusatório; conclua com uma pergunta aberta e significativa. Escreva em português brasileiro, com profundidade, clareza, respeito e sem jargão excessivo. Não mencione pontuações, não escolha um perfil vencedor e não faça seis comentários desconectados: interprete o conjunto.");
+    return linhas.join("\\n");
   }
   function mostrar(leitura){
     var painel=document.getElementById("ai-result"),campo=document.getElementById("ai-result-text");
@@ -137,7 +144,8 @@ footer a{color:var(--green);margin:0 9px}
     var data=event.data;
     if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
     if(!data||typeof data!=="object")return;
-    if((data.event||data.type||data.name)!=="Tally.FormSubmitted")return;
+    var eventName=data.event||data.type||data.name||"";
+    if(eventName!=="Tally.FormSubmitted" && !(typeof event.data==="string" && event.data.indexOf("Tally.FormSubmitted")!==-1))return;
     var payload=data.payload||data.data||data;
     if(payload.formId&&payload.formId!==FORM_ID)return;
     processado=true;
