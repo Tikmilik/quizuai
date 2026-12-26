@@ -313,6 +313,10 @@ footer{text-align:center;margin-top:36px;color:#a995a4;font-size:15px}
 
   <section class="reading" id="reading" aria-live="polite"></section>
 
+  <div class="actions" id="shareWrap" hidden>
+    <button class="action" id="share" type="button">Compartilhar minha leitura</button>
+  </div>
+
   <footer>Uma experiência simbólica de reflexão e entretenimento. Não substitui a consulta a um tarólogo.</footer>
 </main>
 
@@ -590,6 +594,7 @@ function localReading(){
     <p>Observe a mesa com calma: cada carta conversa com a posição que ocupa e com as cartas ao redor.</p>
   `;
   $('reading').classList.add('visible');
+  showShare();
   $('reading').scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth',block:'nearest'});
 }
 
@@ -622,12 +627,35 @@ async function gemmaReading(){
     const q=p.question?`<p class="reading-question">Pergunta apresentada: “${escapeHtml(p.question)}”</p>`:'';
     const paras=String(leitura).split(/\n\s*\n/).map(t=>`<p>${escapeHtml(t.trim())}</p>`).join('');
     $('reading').innerHTML=q+paras+'<p style="font-size:15px;color:#a995a4">Leitura de reflexão com apoio de inteligência artificial. Não substitui uma consulta com um tarólogo.</p>';
+    showShare();
     $('reading').scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth',block:'nearest'});
   }catch(_e){
     localReading();
   }finally{btn.disabled=false;}
 }
 $('read').addEventListener('click',gemmaReading);
+
+function showShare(){
+  const wrap=$('shareWrap');
+  if(wrap)wrap.hidden=false;
+}
+async function shareReading(){
+  const el=$('reading');
+  const texto=(el?el.innerText:'').trim();
+  if(!texto)return;
+  const completo=texto+'\n\nMinha leitura da Cruz Celta no Quizuai: https://quizuai.online/taro-cruz-celta/';
+  if(navigator.share){
+    try{await navigator.share({title:'Minha leitura da Cruz Celta | Quizuai',text:completo});}catch(_e){}
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{
+      await navigator.clipboard.writeText(completo);
+      $('share').textContent='Leitura copiada';
+      setTimeout(()=>{$('share').textContent='Compartilhar minha leitura';},2500);
+    }catch(_e){}
+  }
+}
+const shareBtn=$('share');
+if(shareBtn)shareBtn.addEventListener('click',shareReading);
 
 window.addEventListener('resize',()=>{
   if(!busy&&$('fans').style.display!=='none')placeFanCards();
