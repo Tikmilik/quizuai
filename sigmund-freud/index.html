@@ -149,7 +149,7 @@ fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body
   caixa.appendChild(botao);
   function conferir(){
     var visivel=caixa.classList.contains("is-visible")||getComputedStyle(caixa).display!=="none";
-    botao.hidden=!(visivel&&texto.innerText.trim().length>50);
+    var mostrar=visivel&&texto.innerText.trim().length>50; if(botao.hidden===mostrar)botao.hidden=!mostrar;
   }
   new MutationObserver(conferir).observe(caixa,{attributes:true,childList:true,subtree:true,characterData:true});
   conferir();
