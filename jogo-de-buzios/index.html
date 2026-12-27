@@ -54,6 +54,7 @@ canvas{display:block;width:100%;height:auto;margin:12px auto}
   <p id="contagem" aria-live="polite"></p>
   <button id="ler" hidden>Ouvir a leitura</button>
   <div id="leitura" aria-live="polite"></div>
+  <button id="compartilhar" hidden>Compartilhar minha leitura</button>
   <button id="denovo" hidden>Jogar de novo</button>
   <p class="nota">Esta é uma experiência cultural e reflexiva, feita com respeito às religiões de matriz africana.
   Não substitui o jogo feito por quem tem fundamento.</p>
@@ -332,12 +333,22 @@ $("ler").onclick = async () => {
     reserva();
   }
   $("ler").hidden = true;
+  $("compartilhar").hidden = false;
+};
+$("compartilhar").onclick = async () => {
+  const texto = $("contagem").textContent + "\n\n" + $("leitura").innerText.trim()
+    + "\n\nJogo de Búzios do Quizuai: https://quizuai.online/jogo-de-buzios/";
+  try{
+    if(navigator.share) await navigator.share({title:"Minha leitura de búzios · Quizuai", text:texto});
+    else { await navigator.clipboard.writeText(texto); $("compartilhar").textContent = "Leitura copiada"; }
+  }catch(e){}
 };
 $("denovo").onclick = () => {
   partida++; buzios = []; pintar();
   video.pause(); $("palco").hidden = true;
   $("contagem").textContent = ""; $("leitura").textContent = "";
-  $("ler").hidden = $("denovo").hidden = true;
+  $("ler").hidden = $("denovo").hidden = $("compartilhar").hidden = true;
+  $("compartilhar").textContent = "Compartilhar minha leitura";
   $("ler").disabled = $("jogar").disabled = false;
   scrollTo({top:0, behavior:"smooth"});
 };
