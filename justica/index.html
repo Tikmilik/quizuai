@@ -27,6 +27,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-help{font:.84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
+.ai-result{display:none;margin:0 auto;padding:clamp(18px,4vw,42px);max-width:760px;color:var(--ink)}
+.ai-result.is-visible{display:block}
+.ai-result h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;font-weight:400;margin:0 0 22px;color:var(--green)}
+.ai-result-text{font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.75;white-space:pre-line}
+.ai-result-note{font:.75rem/1.4 system-ui,sans-serif;color:var(--muted);margin-top:24px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:620px}}
 </style>
 </head>
@@ -43,6 +48,11 @@ footer a{color:var(--green);margin:0 9px}
 </section>
 <section class="form-shell" aria-label="Questionário sobre justiça e filosofia moral">
 <iframe data-tally-src="https://tally.so/embed/e5eadE?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="520" frameborder="0" marginheight="0" marginwidth="0" title="O que é fazer o que é certo?"></iframe>
+<section class="ai-result" id="ai-result" aria-live="polite" aria-label="Leitura reformulada">
+<h2>Sua justiça, em leitura</h2>
+<div class="ai-result-text" id="ai-result-text"></div>
+<p class="ai-result-note">Leitura reformulada com apoio de inteligência artificial.</p>
+</section>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/e5eadE" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
 </article>
@@ -50,6 +60,92 @@ footer a{color:var(--green);margin:0 9px}
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+</script>
+<script>
+(function(){
+  "use strict";
+  // Mapa na página da Justiça (27/12/2026).
+  // Fonte dos textos: Tally e5eadE, transcritos em 27/12/2026. Se um texto mudar no Tally, atualizar aqui.
+  // Um único resultado entre seis, pela faixa da pontuação, igual ao formulário.
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var FAIXAS=[[90, 100], [75, 89], [60, 74], [40, 59], [20, 39], [0, 19]];
+  var TEXTOS=["Resultado A — 90 a 100 pontos: o princípio válido para qualquer lugar\n\nNas situações apresentadas, você costuma perguntar qual regra aceitaria se estivesse em qualquer posição, inclusive a de quem discorda de você, e sustenta essa regra mesmo quando ela lhe custa algo. É um raciocínio exigente: não se contenta com a conveniência, a autoridade ou o simples acordo, e trata cada pessoa como alguém a quem se deve uma justificativa. O cuidado que fica é com o próprio princípio: ele também pode virar dogma quando ignora o contexto. Teste-o sempre com casos concretos.\n\nDica de leitura: Martha Nussbaum — Fronteiras da Justiça. A leitura aprofunda a reflexão sobre dignidade, vulnerabilidade e justiça para além dos critérios convencionais.", "Resultado B — 75 a 89 pontos: a justiça do processo\n\nSeu raciocínio costuma perguntar se o processo foi justo: quem teve voz, de onde cada pessoa partiu, se o 'sim' foi realmente livre. Você não aceita que uma regra seja justa só porque está escrita ou porque alguém concordou. O próximo passo é testar a sua conclusão no lugar do outro: ela continuaria de pé se você ocupasse a posição de quem perde com ela, mesmo contra o seu interesse?\n\nDica de leitura: John Rawls — Uma Teoria da Justiça. O livro propõe escolher as regras da sociedade sem saber que lugar cada um vai ocupar nela.", "Resultado C — 60 a 74 pontos: as consequências\n\nSeu raciocínio parte dos efeitos de cada decisão: quem ganha, quem perde, quanto custa. É uma ferramenta poderosa, mas sozinha deixa duas perguntas abertas: um saldo positivo justifica sacrificar uma minoria? E o caminho que levou ao resultado foi justo? Vale incluir na conta os direitos de cada pessoa e as condições em que ela chegou até ali.\n\nDica de leitura: Michael Sandel — Justiça: o que é fazer a coisa certa?. O livro examina o utilitarismo e seus limites, em casos do dia a dia.", "Resultado D — 40 a 59 pontos: o acordo e a lei\n\nSeu raciocínio se apoia no que foi combinado, no que a lei permite e na responsabilidade de cada um. Esses são pilares legítimos, que protegem contra o arbítrio. Mas um acordo pode ser legal e injusto, sobretudo quando uma das partes aceitou sob forte necessidade. Pergunte-se: o que torna esse acordo justo, além de ter sido aceito?\n\nDica de leitura: Amartya Sen — A Ideia de Justiça. O livro convida a questionar a confiança excessiva em regras e acordos e a olhar para as injustiças concretas.", "Resultado E — 20 a 39 pontos: a regra e a autoridade\n\nSeu raciocínio tende a seguir regras e quem tem autoridade para decidir. A ordem tem valor, e uma sociedade sem regras funciona mal. Mas regras podem estar erradas, e 'eu só segui a regra' não encerra a questão moral. Pergunte-se: se esta regra fosse injusta, como eu perceberia, e o que eu faria?\n\nDica de leitura: James Rachels — Elementos da Filosofia Moral. Uma introdução clara para organizar o raciocínio ético e conhecer diferentes teorias morais.", "Resultado F — 0 a 19 pontos: o interesse em primeiro lugar\n\nNas situações apresentadas, a sua bússola apontou, na maior parte das vezes, para o que convém a você. É um ponto de partida humano: todo mundo começa pelo próprio interesse. Mas a justiça começa quando perguntamos como a regra parece do outro lado. Experimente trocar de lugar: você gostaria de viver numa sociedade em que todos raciocinassem exatamente como você acabou de raciocinar? Talvez essa pergunta já seja um bom começo. 😉\n\nDica de leitura: Adam Smith — Teoria dos Sentimentos Morais. A obra ajuda a desenvolver a capacidade de enxergar as próprias atitudes pela perspectiva dos outros."];
+  var processado=false;
+  function numero(v){
+    if(typeof v==="number"&&isFinite(v))return v;
+    if(typeof v==="string"&&v.trim()!==""&&isFinite(Number(v)))return Number(v);
+    if(v&&typeof v==="object"){
+      if(v.answer!==undefined)return numero(v.answer);
+      if(v.value!==undefined)return numero(v.value);
+    }
+    return null;
+  }
+  function coletar(obj,achados,prof){
+    if(!obj||typeof obj!=="object"||prof>12)return;
+    if(Array.isArray(obj)){obj.forEach(function(i){coletar(i,achados,prof+1);});return;}
+    Object.keys(obj).forEach(function(k){
+      if(k==="pontuacao_justica"){
+        var n=numero(obj[k]);
+        if(n!==null)achados.push(n);
+      }
+    });
+    var rotulo=[obj.name,obj.label,obj.title,obj.key,obj.id].filter(function(x){return typeof x==="string";}).join(" ");
+    if(rotulo.indexOf("pontuacao_justica")>=0){
+      var n=numero(obj.answer!==undefined?obj.answer:obj.value);
+      if(n!==null)achados.push(n);
+    }
+    Object.keys(obj).forEach(function(k){coletar(obj[k],achados,prof+1);});
+  }
+  function montar(payload){
+    var achados=[];
+    coletar(payload,achados,0);
+    if(!achados.length)throw new Error("PONTUACAO_NAO_ENCONTRADA");
+    var pontos=achados[achados.length-1];
+    var indice=-1;
+    FAIXAS.forEach(function(f,i){if(pontos>=f[0]&&pontos<=f[1])indice=i;});
+    if(indice<0)throw new Error("PONTUACAO_FORA_DAS_FAIXAS");
+    var texto="Sua pontuação: "+pontos+" de 100 pontos.\n\n"+TEXTOS[indice];
+    if(texto.length<200||texto.length>12000)throw new Error("TEXTO_FORA_DO_LIMITE");
+    return texto;
+  }
+  function mostrar(leitura){
+    var resultado=document.getElementById("ai-result");
+    var campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!resultado||!campo)throw new Error("ELEMENTOS_NAO_ENCONTRADOS");
+    campo.textContent=leitura;
+    resultado.classList.add("is-visible");
+    if(iframe)iframe.style.display="none";
+    var help=document.querySelector(".form-help");
+    if(help)help.style.display="none";
+    resultado.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    var nome=data.event||data.type||data.name;
+    if(nome!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload&&payload.formId&&payload.formId!=="e5eadE")return;
+    processado=true;
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montar(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"justica",texto:texto}),signal:controller.signal});
+    }).then(function(r){
+      if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");
+      mostrar(d.texto.trim());
+    }).catch(function(erro){
+      console.warn("[Justiça] Fallback para resultado comum:",erro&&erro.message?erro.message:erro);
+    }).finally(function(){clearTimeout(timer);});
+  });
+})();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 </body>
