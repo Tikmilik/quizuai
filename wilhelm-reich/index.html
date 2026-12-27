@@ -27,6 +27,11 @@ h1{font-size:clamp(2.25rem,6vw,3.7rem);line-height:1.08;font-weight:400;letter-s
 .form-help{font:.84rem/1.5 system-ui,sans-serif;color:var(--muted);margin:16px 4px 0}
 footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:.82rem system-ui,sans-serif}
 footer a{color:var(--green);margin:0 9px}
+.ai-result{display:none;margin:0 auto;padding:clamp(18px,4vw,42px);max-width:760px;color:var(--ink)}
+.ai-result.is-visible{display:block}
+.ai-result h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15;font-weight:400;margin:0 0 22px;color:var(--green)}
+.ai-result-text{font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.75;white-space:pre-line}
+.ai-result-note{font:.75rem/1.4 system-ui,sans-serif;color:var(--muted);margin-top:24px}
 @media(max-width:580px){main{width:calc(100% - 26px);padding-top:22px}.back{margin-left:10px}.form-shell{padding:8px;border-radius:12px}.form-shell iframe{min-height:480px}}
 </style>
 </head>
@@ -42,6 +47,11 @@ footer a{color:var(--green);margin:0 9px}
 </section>
 <section class="form-shell" aria-label="Questionário Wilhelm Reich">
 <iframe data-tally-src="https://tally.so/embed/Kp1vzM?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" title="Wilhelm Reich: conheça seus padrões emocionais"></iframe>
+<section class="ai-result" id="ai-result" aria-live="polite" aria-label="Leitura reformulada">
+<h2>Sua couraça e sua vitalidade</h2>
+<div class="ai-result-text" id="ai-result-text"></div>
+<p class="ai-result-note">Leitura reformulada com apoio de inteligência artificial.</p>
+</section>
 <p class="form-help">O questionário é carregado diretamente do Tally. <a href="https://tally.so/r/Kp1vzM" target="_blank" rel="noopener noreferrer">Abrir em uma nova página</a>.</p>
 </section>
 </article>
@@ -49,6 +59,98 @@ footer a{color:var(--green);margin:0 9px}
 </main>
 <script>
 (function(){var w="https://tally.so/widgets/embed.js";function load(){if(window.Tally&&typeof window.Tally.loadEmbeds==="function"){window.Tally.loadEmbeds();return;}if(document.querySelector('script[src="'+w+'"]'))return;var s=document.createElement("script");s.src=w;s.onload=function(){if(window.Tally)window.Tally.loadEmbeds();};s.onerror=function(){document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(function(e){e.src=e.dataset.tallySrc;});};document.body.appendChild(s);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load);}else{load();}})();
+</script>
+<script>
+(function(){
+  "use strict";
+  // Mapa na página do Reich, montado em 26/12/2026.
+  // Fonte dos textos: Tally Kp1vzM, campos calculados transcritos em 26/12/2026. Se um texto mudar no Tally, atualizar aqui.
+  var ENDPOINT="https://quizuai-reformulador.quizuai.workers.dev/reformular";
+  var TEXTOS={"C-A": "Perfil 1 — Flexibilidade emocional: entre proteção e espontaneidade. Você demonstra capacidade de reconhecer suas emoções sem precisar escondê-las ou se deixar dominar por elas. Sua proteção emocional não depende necessariamente de afastamento, rigidez ou controle excessivo. Na perspectiva reichiana, isso sugere uma couraça menos rígida: suas defesas existem, mas não precisam determinar permanentemente sua maneira de sentir e agir. Ponto forte: permanecer em contato com suas emoções mesmo diante de situações desconfortáveis. Ponto de atenção: não confundir flexibilidade com a obrigação de estar sempre disponível emocionalmente; estabelecer limites também é proteção.", "C-B": "Perfil 2 — Controle emocional: a proteção pela contenção. Você tende a administrar suas emoções por meio do controle. Diante de situações desconfortáveis, procura preservar a compostura, evitar exposições e manter distância daquilo que poderia deixá-lo vulnerável. Na perspectiva reichiana, isso pode indicar uma organização defensiva marcada pela contenção. Ponto forte: capacidade de manter estabilidade em situações emocionalmente difíceis. Ponto de atenção: o esforço constante para controlar o que sente pode dificultar a espontaneidade, a intimidade e o reconhecimento das próprias necessidades.", "C-C": "Perfil 3 — Rigidez defensiva: o refúgio no afastamento. Quando determinadas emoções se tornam desconfortáveis, você tende a se proteger por meio do afastamento, do fechamento emocional ou da evitação. Nem sempre consegue identificar imediatamente o que está acontecendo; às vezes, simplesmente sente necessidade de se retirar. Na perspectiva reichiana, isso pode sugerir uma couraça caracterológica mais rígida, na qual mecanismos de defesa se tornam respostas habituais. Ponto forte: reconhecer situações que exigem proteção e preservar seu espaço pessoal. Ponto de atenção: o afastamento frequente pode dificultar a elaboração dos conflitos, a expressão das necessidades e a construção de vínculos profundos.", "E-A": "Perfil 1 — Expressividade: a emoção encontra caminhos. Você consegue reconhecer e expressar aquilo que sente, procurando maneiras adequadas de comunicar suas emoções. Não precisa necessariamente esconder o desconforto nem transformar cada sentimento em conflito. Na perspectiva reichiana, isso sugere maior disponibilidade para o contato emocional e menor necessidade de bloquear a expressão dos afetos. Ponto forte: comunicar sentimentos e elaborar experiências emocionais. Ponto de atenção: expressar o que sente também exige considerar o momento, a intensidade e o espaço emocional do outro.", "E-B": "Perfil 2 — Contenção emocional: o silêncio como proteção. Você tende a conter suas emoções para evitar conflitos, preservar relações ou não incomodar as pessoas ao seu redor. Mesmo quando algo o afeta profundamente, pode preferir guardar para si em vez de demonstrar o que está sentindo. Na perspectiva reichiana, isso pode representar uma forma de contenção afetiva, na qual a expressão espontânea dos sentimentos é substituída pelo autocontrole. Ponto forte: ponderar suas reações e evitar confrontos impulsivos. Ponto de atenção: emoções constantemente contidas podem se transformar em tensão, ressentimento e dificuldade de reconhecer as próprias necessidades.", "E-C": "Perfil 3 — Descarga emocional: quando o sentimento transborda. Você pode ter dificuldade para administrar a intensidade das próprias emoções. Em determinadas situações, sentimentos acumulados encontram uma saída repentina, levando a reações mais intensas do que gostaria. Na perspectiva reichiana, isso pode indicar dificuldades na regulação da expressão afetiva, especialmente quando tensões emocionais não encontram espaço para elaboração. Ponto forte: suas emoções têm força e encontram expressão. Ponto de atenção: reconhecer e comunicar os sentimentos antes que atinjam um nível de intensidade difícil de administrar.", "I-A": "Perfil 1 — Entrega afetiva: a abertura para o encontro. Você demonstra disposição para construir vínculos nos quais a proximidade emocional não representa uma ameaça. Consegue compartilhar vulnerabilidades, permitir que o outro conheça aspectos íntimos da sua personalidade e vivenciar a intimidade com relativa naturalidade. Na perspectiva reichiana, isso sugere maior capacidade de contato afetivo, disponibilidade para a entrega e menor necessidade de recorrer a defesas diante da proximidade. Ponto forte: estabelecer vínculos com abertura, confiança e reciprocidade. Ponto de atenção: preservar sua individualidade mesmo quando existe uma conexão afetiva profunda.", "I-B": "Perfil 2 — Reserva afetiva: a proximidade sob controle. Você aprecia os vínculos e a aproximação emocional, mas procura preservar uma área de independência e privacidade. Permite que as pessoas se aproximem, embora estabeleça limites para não se sentir excessivamente exposto ou dependente. Na perspectiva reichiana, isso pode indicar uma defesa baseada no controle da proximidade: existe desejo de conexão, mas também necessidade de proteção diante da vulnerabilidade. Ponto forte: preservar sua individualidade dentro das relações. Ponto de atenção: o excesso de controle pode dificultar experiências de confiança, espontaneidade e entrega emocional.", "I-C": "Perfil 3 — Ambivalência afetiva: entre a aproximação e o afastamento. Você pode desejar vínculos profundos, mas a intimidade também desperta desconforto. Em alguns momentos, procura proximidade; em outros, sente necessidade de recuperar distância e espaço pessoal. Na perspectiva reichiana, isso pode sugerir uma tensão entre o impulso de contato e os mecanismos de defesa mobilizados diante da vulnerabilidade. Ponto forte: busca por conexão e experiências afetivas significativas. Ponto de atenção: compreender o que desperta a necessidade de afastamento pode ajudar a construir relações mais seguras, sem alternar constantemente entre entrega e retraimento.", "A-A": "Perfil 1 — Autonomia equilibrada: liberdade com consciência. Você procura preservar sua liberdade e defender suas escolhas sem transformar toda divergência em disputa. Consegue estabelecer limites, expressar discordâncias e negociar sua posição sem abrir mão da própria autonomia. Na perspectiva reichiana, isso sugere menor submissão defensiva e maior possibilidade de expressão espontânea diante das relações de autoridade. Ponto forte: defender sua individualidade sem depender constantemente do confronto. Ponto de atenção: não permitir que a busca por equilíbrio o leve a tolerar situações que ultrapassam seus limites.", "A-B": "Perfil 2 — Adaptação defensiva: a liberdade negociada. Você tende a ceder diante de imposições ou situações de conflito, mesmo quando discorda internamente. Muitas vezes, prefere preservar a tranquilidade das relações a sustentar uma posição que poderia gerar confronto. Na perspectiva reichiana, isso pode sugerir uma adaptação defensiva às exigências externas, na qual desejos e impulsos individuais acabam subordinados à necessidade de aprovação ou segurança. Ponto forte: adaptação, negociação e consideração pelas necessidades alheias. Ponto de atenção: quando ceder se torna hábito, você pode perder contato com seus próprios desejos e acumular insatisfação.", "A-C": "Perfil 3 — Reatividade defensiva: a liberdade em estado de alerta. Você reage intensamente quando percebe tentativas de controle ou imposição. A preservação da própria liberdade assume grande importância, e situações que ameaçam sua autonomia podem despertar irritação, resistência ou necessidade imediata de confronto. Na perspectiva reichiana, isso pode sugerir uma defesa organizada em torno da resistência à submissão, na qual a oposição ao controle externo se torna uma resposta frequente. Ponto forte: questionar imposições e defender sua individualidade. Ponto de atenção: quando toda tentativa de influência é percebida como ameaça, você pode transformar negociações legítimas em disputas por independência.", "V-A": "Perfil 1 — Entrega vital: a disponibilidade para viver. Você consegue se entregar às experiências prazerosas, desfrutar do momento e perceber suas próprias sensações. O prazer não precisa ser justificado por produtividade, obrigação ou necessidade de controle. Na perspectiva reichiana, isso sugere maior disponibilidade para a experiência corporal, a espontaneidade e a circulação da energia vital. Ponto forte: aproveitar a vida, reconhecer o prazer e estar presente nas próprias experiências. Ponto de atenção: preservar essa abertura também nos períodos difíceis, sem transformar a busca por prazer em exigência de felicidade constante.", "V-B": "Perfil 2 — Inibição vital: a dificuldade de desligar. Você pode ter dificuldade para relaxar e se entregar inteiramente às experiências prazerosas. Mesmo quando as circunstâncias são favoráveis, sua mente permanece ocupada, antecipando problemas, avaliando situações ou mantendo certo estado de alerta. Na perspectiva reichiana, isso pode sugerir uma contenção persistente da espontaneidade, na qual a tensão e o controle interferem na experiência do prazer. Ponto forte: atenção, antecipação e organização. Ponto de atenção: reconhecer quando o controle deixa de ser necessário e passa a impedir o descanso, a espontaneidade e a satisfação.", "V-C": "Perfil 3 — Intensidade vital: entre o impulso e a tensão. Você sente vontade de viver experiências intensas e aproveitar o prazer, mas nem sempre consegue se entregar completamente. Existe um impulso de aproximação e satisfação que, em determinados momentos, esbarra em inquietações, tensões ou dificuldades de relaxamento. Na perspectiva reichiana, isso pode sugerir um conflito entre a busca pela descarga e a presença de mecanismos defensivos que dificultam a entrega espontânea. Ponto forte: intensidade, desejo de experimentar e disposição para buscar satisfação na vida. Ponto de atenção: compreender o que interfere na sua capacidade de desfrutar das experiências, sem transformar intensidade em condição para sentir prazer."};
+  var ALTERNATIVAS={"C-A": "Consigo reconhecer o desconforto e conversar sobre o que estou sentindo, mesmo que seja difícil.", "C-B": "Procuro manter o controle, disfarçando o que sinto para não demonstrar vulnerabilidade.", "C-C": "Fecho-me emocionalmente, evito o assunto ou me afasto, às vezes sem conseguir explicar exatamente por quê.", "E-A": "Consigo expressar o que sinto, procurando encontrar uma maneira adequada de fazê-lo.", "E-B": "Seguro minhas emoções para evitar conflitos ou não incomodar outras pessoas.", "E-C": "Minhas emoções acabam transbordando, às vezes de maneira desproporcional à situação.", "I-A": "Sinto-me confortável com a proximidade e consigo compartilhar minhas vulnerabilidades.", "I-B": "Gosto da aproximação, mas preservo certa distância para manter minha independência e meu controle.", "I-C": "A intimidade pode me deixar desconfortável; às vezes me aproximo e depois sinto vontade de me afastar.", "A-A": "Defendo minha autonomia e consigo estabelecer limites sem transformar tudo em confronto.", "A-B": "Muitas vezes cedo para evitar conflitos, mesmo quando discordo internamente.", "A-C": "Reajo intensamente às tentativas de controle, sentindo necessidade de confrontar ou romper com quem as impõe.", "V-A": "Consigo me entregar à experiência, aproveitar o momento e perceber minhas próprias sensações.", "V-B": "Tenho dificuldade de relaxar completamente; mesmo nos momentos agradáveis, minha mente continua ocupada ou em estado de alerta.", "V-C": "Sinto vontade de aproveitar intensamente, mas frequentemente alguma tensão, inquietação ou dificuldade de entrega acaba interferindo."};
+  var ORDEM=["C","E","I","A","V"];
+  var processado=false;
+  function normalizar(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();}
+  function coletar(obj,out,prof){
+    if(obj==null||prof>12)return;
+    if(typeof obj==="string"){if(obj.trim())out.push(obj);return;}
+    if(typeof obj!=="object")return;
+    if(Array.isArray(obj)){obj.forEach(function(i){coletar(i,out,prof+1);});return;}
+    Object.keys(obj).forEach(function(k){
+      if(k==="title"||k==="label"||k==="question")return;
+      coletar(obj[k],out,prof+1);
+    });
+  }
+  function respostasDoPayload(payload){
+    var out=[];
+    if(payload&&Array.isArray(payload.fields)){
+      payload.fields.forEach(function(f){
+        if(!f||typeof f!=="object")return;
+        if(f.answer!==undefined)coletar(f.answer,out,0);
+        if(f.value!==undefined)coletar(f.value,out,0);
+      });
+    }
+    if(!out.length&&payload)coletar(payload,out,0);
+    return out.map(normalizar);
+  }
+  function reconhecer(dimensao,respostas){
+    var encontradas=[];
+    ["A","B","C"].forEach(function(letra){
+      var chave=dimensao+"-"+letra;
+      var completo=normalizar(ALTERNATIVAS[chave]);
+      var distintivo=completo.slice(0,90);
+      var ok=respostas.some(function(r){return r.indexOf(completo)>=0||r.indexOf(distintivo)>=0;});
+      if(ok)encontradas.push(chave);
+    });
+    if(encontradas.length!==1)throw new Error("DIMENSAO_"+dimensao+"_"+encontradas.length);
+    return encontradas[0];
+  }
+  function montar(payload){
+    var respostas=respostasDoPayload(payload);
+    var chaves=ORDEM.map(function(d){return reconhecer(d,respostas);});
+    var nomes={C:"Couraça caracterológica",E:"Expressão emocional",I:"Relações e intimidade",A:"Autonomia e repressão",V:"Vitalidade e prazer"};
+    var texto=chaves.map(function(c){return nomes[c[0]]+":\n"+TEXTOS[c];}).join("\n\n");
+    if(texto.length<200||texto.length>12000)throw new Error("TEXTO_FORA_DO_LIMITE");
+    return texto;
+  }
+  function mostrar(leitura){
+    var resultado=document.getElementById("ai-result");
+    var campo=document.getElementById("ai-result-text");
+    var iframe=document.querySelector('iframe[data-tally-src]');
+    if(!resultado||!campo)throw new Error("ELEMENTOS_NAO_ENCONTRADOS");
+    campo.textContent=leitura;
+    resultado.classList.add("is-visible");
+    if(iframe)iframe.style.display="none";
+    var help=document.querySelector(".form-help");
+    if(help)help.style.display="none";
+    resultado.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.addEventListener("message",function(event){
+    if(event.origin!=="https://tally.so"||processado)return;
+    var data=event.data;
+    if(typeof data==="string"){try{data=JSON.parse(data);}catch(_){return;}}
+    if(!data||typeof data!=="object")return;
+    var nome=data.event||data.type||data.name;
+    if(nome!=="Tally.FormSubmitted")return;
+    var payload=data.payload||data.data||data;
+    if(payload&&payload.formId&&payload.formId!=="Kp1vzM")return;
+    processado=true;
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},30000);
+    Promise.resolve().then(function(){
+      var texto=montar(payload);
+      return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quiz:"wilhelm-reich",texto:texto}),signal:controller.signal});
+    }).then(function(r){
+      if(!r.ok)throw new Error("WORKER_HTTP_"+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||d.ok!==true||typeof d.texto!=="string"||!d.texto.trim())throw new Error("WORKER_RETORNO_INVALIDO");
+      mostrar(d.texto.trim());
+    }).catch(function(erro){
+      console.warn("[Reich] Fallback para resultado comum:",erro&&erro.message?erro.message:erro);
+    }).finally(function(){clearTimeout(timer);});
+  });
+})();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 </body>
