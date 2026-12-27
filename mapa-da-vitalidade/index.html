@@ -150,5 +150,32 @@ footer a{color:var(--green);margin:0 9px}
 })();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
+<script>
+// Botão compartilhar leitura (27/12/2026), igual ao tarô e aos búzios:
+// aparece só depois que a leitura chega, manda a leitura completa.
+(function(){
+  var caixa=document.getElementById("ai-result"), texto=document.getElementById("ai-result-text");
+  if(!caixa||!texto||document.getElementById("compartilhar-leitura"))return;
+  var botao=document.createElement("button");
+  botao.id="compartilhar-leitura"; botao.type="button"; botao.hidden=true;
+  botao.textContent="Compartilhar minha leitura";
+  botao.style.cssText="font:600 1.05rem 'Cormorant Garamond',Georgia,serif;background:#d9a21b;color:#1b0a20;border:0;border-radius:40px;padding:12px 28px;margin:22px 0 4px;cursor:pointer";
+  caixa.appendChild(botao);
+  function conferir(){
+    var visivel=caixa.classList.contains("is-visible")||getComputedStyle(caixa).display!=="none";
+    botao.hidden=!(visivel&&texto.innerText.trim().length>50);
+  }
+  new MutationObserver(conferir).observe(caixa,{attributes:true,childList:true,subtree:true,characterData:true});
+  conferir();
+  botao.onclick=async function(){
+    var titulo=document.title.replace(/\s*[·|].*$/,"").trim();
+    var corpo=texto.innerText.trim()+"\n\n"+titulo+" no Quizuai: "+location.href;
+    try{
+      if(navigator.share)await navigator.share({title:"Minha leitura · Quizuai",text:corpo});
+      else{await navigator.clipboard.writeText(corpo);botao.textContent="Leitura copiada";}
+    }catch(e){}
+  };
+})();
+</script>
 </body>
 </html>
