@@ -92,7 +92,7 @@ footer a{color:var(--green);margin:0 9px}
     });
     var rotulo=[obj.name,obj.label,obj.title,obj.key,obj.id].filter(function(x){return typeof x==="string";}).join(" ");
     SCORES.forEach(function(chave){
-      if(rotulo===chave){
+      if(rotulo.indexOf(chave)>=0){
         var n=numero(obj.answer!==undefined?obj.answer:obj.value);
         if(n!==null&&scores[chave]===undefined)scores[chave]=n;
       }
