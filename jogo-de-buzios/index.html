@@ -46,7 +46,7 @@ canvas{display:block;width:100%;height:auto;margin:12px auto}
   <button id="jogar">Fazer o jogo</button>
   <div id="palco" hidden>
     <video id="video" playsinline preload="metadata">
-      <source id="fonte" src="video-buzios.mp4" type="video/mp4">
+      <source id="fonte" type="video/mp4">
     </video>
     <p id="semVideo" hidden>[ espaço do vídeo Quizuai ]</p>
   </div>
@@ -253,7 +253,21 @@ function concluir(){
   $("denovo").hidden = false;
   rodando = false;
 }
-let partida = 0;
+let partida = 0, videoPronto = null;
+function carregarVideo(){
+  if(videoPronto) return videoPronto;
+  videoPronto = (async () => {
+    const partes = await Promise.all(Array.from({length:17}, (_,i) =>
+      fetch("video-partes/parte-" + String(i).padStart(2,"0") + ".txt").then(r => {
+        if(!r.ok) throw new Error("parte"); return r.text();
+      })));
+    const bin = atob(partes.join(""));
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    video.src = URL.createObjectURL(new Blob([bytes], {type:"video/mp4"}));
+  })();
+  return videoPronto;
+}
 $("jogar").onclick = () => {
   if(rodando) return;
   rodando = true;
@@ -276,8 +290,10 @@ $("jogar").onclick = () => {
   const vigia = setInterval(() => { if(video.currentTime >= T_LANCAMENTO) lancar(); }, 50);
   video.onended = () => { lancar(); $("palco").hidden = true; };
   video.onerror = $("fonte").onerror = semVideo;
-  if($("fonte").dataset.erro || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) semVideo();
-  else { video.currentTime = 0; video.play().catch(semVideo); }
+  carregarVideo().then(() => {
+    if(minha !== partida) return;
+    video.currentTime = 0; video.play().catch(semVideo);
+  }).catch(semVideo);
 };
 $("fonte").addEventListener("error", () => $("fonte").dataset.erro = "1");
 $("ler").onclick = async () => {
