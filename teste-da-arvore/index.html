@@ -67,6 +67,13 @@ document.getElementById('entregar').addEventListener('click',async function(){
 });
 document.getElementById('compartilhar').addEventListener('click',async function(){
  var texto=leituraTexto+'\n\nhttps://quizuai.online/teste-da-arvore/';
+ try{
+  var blob=await new Promise(function(res){folha.toBlob(res,'image/png');});
+  var arquivo=new File([blob],'minha-arvore.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+   await navigator.share({title:'Teste da Árvore · Quizuai',text:texto,files:[arquivo]});return;
+  }
+ }catch(e){if(e&&e.name==='AbortError')return;}
  if(navigator.share){try{await navigator.share({title:'Teste da Árvore · Quizuai',text:texto});}catch(e){}}
  else{try{await navigator.clipboard.writeText(texto);this.textContent='Leitura copiada';}catch(e){}}
 });
