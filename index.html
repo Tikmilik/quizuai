@@ -303,7 +303,7 @@ footer{margin-top:38px;padding:22px 0 38px;border-top:1px solid var(--line);colo
 <footer>© 2026 Quizuai. Questionários para reflexão e autoconhecimento.<nav aria-label="Links institucionais" style="margin-top:10px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><a href="#" data-caixa="privacidade" style="color:inherit">Política de Privacidade</a><a href="#" data-caixa="termos" style="color:inherit">Termos de Uso</a><a href="#" data-caixa="trabalhe" style="color:inherit">Trabalhe conosco</a><a href="#" data-caixa="contato" style="color:inherit">Contato</a><a href="#" data-caixa="anuncie" style="color:inherit">Anuncie aqui</a></nav></footer>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
 
-<div id="cortina" hidden style="position:fixed;inset:0;background:rgba(43,16,53,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px">
+<div id="cortina" hidden style="position:fixed;inset:0;background:rgba(43,16,53,.92);z-index:50;display:none;align-items:center;justify-content:center;padding:18px">
  <div style="background:#3a1747;color:#f3e9d2;border:1px solid #d9a441;border-radius:20px;max-width:440px;width:100%;padding:26px;font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.45;max-height:88vh;overflow:auto">
   <h2 id="caixa-titulo" style="margin:0 0 10px;text-align:center"></h2>
   <div id="caixa-corpo"></div>
@@ -329,15 +329,15 @@ footer{margin-top:38px;padding:22px 0 38px;border-top:1px solid var(--line);colo
  };
  document.querySelectorAll('[data-caixa]').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();
-  const c=caixas[a.dataset.caixa];titulo.textContent=c[0];corpo.innerHTML=c[1];cortina.hidden=false;
+  const c=caixas[a.dataset.caixa];titulo.textContent=c[0];corpo.innerHTML=c[1];cortina.hidden=false;cortina.style.display="flex";
   const enviar=document.getElementById('caixa-enviar');
   if(enviar)enviar.onclick=()=>{
    const linhas=[...corpo.querySelectorAll('[data-rotulo]')].map(el=>el.dataset.rotulo+': '+el.value.trim()).join('\n');
    location.href='mailto:quizuai@muse.ai?subject='+encodeURIComponent(c[0]+' | Quizuai')+'&body='+encodeURIComponent(linhas);
   };
  }));
- document.getElementById('caixa-fechar').onclick=()=>cortina.hidden=true;
- cortina.addEventListener('click',e=>{if(e.target===cortina)cortina.hidden=true;});
+ document.getElementById('caixa-fechar').onclick=()=>{cortina.hidden=true;cortina.style.display='none';};
+ cortina.addEventListener('click',e=>{if(e.target===cortina){cortina.hidden=true;cortina.style.display='none';}});
 })();
 </script>
 </body>
