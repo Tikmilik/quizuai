@@ -68,7 +68,7 @@ let leituraFinal='';
 async function termina(){
  const texto='Laboratório do Skinner, joguinho de reforço. Fase 1, recompensa sempre: '+contagens[0]+' apertos em '+tempos[0]+' segundos, '+premios[0]+' pontos. Fase 2, recompensa só às vezes: '+contagens[1]+' apertos em '+tempos[1]+' segundos, '+premios[1]+' pontos. Fase 3, sem recompensa nenhuma: a pessoa apertou '+contagens[2]+' vezes durante '+tempos[2]+' segundos antes de parar por conta própria. Total de pontos: '+pontos+'. Pergunta livre 1, onde a recompensa vem só às vezes na vida: '+(livres[0]||'não respondeu')+'. Pergunta livre 2, o que acontece quando o retorno some: '+(livres[1]||'não respondeu')+'. Faça a leitura cruzando o comportamento no joguinho com o que a pessoa escreveu, fale de insistência, espera e desistência, do reforço intermitente que prende, e termine com um conselho prático e pequeno sobre onde vale insistir e onde vale parar.';
  palco.innerHTML='<p class="centro">Lendo seu joguinho…</p>';
- leituraFinal=texto;
+ leituraFinal='Você fez '+pontos+' pontos. Na fase em que ganhava sempre, apertou rápido e confiante. Na fase em que ganhava só às vezes, continuou tentando, porque é esse reforço intermitente que mais prende. Na fase sem recompensa, apertou '+contagens[2]+' vezes antes de parar: aí aparece sua insistência e também seu limite. '+(livres[0]?'Você contou: '+livres[0]+' ':'')+(livres[1]?'E quando o retorno some: '+livres[1]+' ':'')+'Um passo prático: escolha onde a recompensa rara vale a insistência, e onde parar cedo devolve sua energia.';
  try{
   const r=await fetch('https://quizuai-reformulador.quizuai.workers.dev/reformular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz:'skinner',texto})});
   const d=await r.json();
