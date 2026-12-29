@@ -71,7 +71,7 @@ var TRAITS=[
 ];
 var ANCHORS=['Não combina nada comigo','Combina pouco comigo','Mais ou menos','Combina bastante comigo','Combina muito comigo'];
 var defaults={step:-1,answers:Array(20).fill(null),freeDefeito:'',freeCriticas:'',done:false,som:true};
-var state=window.hatchWidget.getState(defaults);
+var state=JSON.parse(JSON.stringify(defaults));
 state.answers=Array.isArray(state.answers)&&state.answers.length===20?state.answers:Array(20).fill(null);
 state.freeDefeito=state.freeDefeito||'';
 state.freeCriticas=state.freeCriticas||'';
@@ -82,7 +82,7 @@ function save(next){
   var merged={};
   for(var k in next)merged[k]=next[k];
   if(merged.som===undefined)merged.som=state.som!==false;
-  state=merged;window.hatchWidget.setState(merged);render();
+  state=merged;render();
 }
 var audioCtx=null;
 function blip(kind){
@@ -213,7 +213,7 @@ function render(){
     function comValor(v){
       return {step:state.step,answers:state.answers,freeDefeito:isDefeito?v:state.freeDefeito,freeCriticas:isDefeito?state.freeCriticas:v,done:false,som:state.som};
     }
-    ta.addEventListener('change',function(){state=comValor(ta.value);window.hatchWidget.setState(state);});
+    ta.addEventListener('change',function(){state=comValor(ta.value);});
     document.getElementById('finish').onclick=function(){
       var next=comValor(ta.value);
       if(isDefeito){next.step=21;save(next);}else{next.done=true;save(next);}
