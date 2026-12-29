@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco traços em 20 afirmações · Quizuai</title>
+<meta name="description" content="Questionário de autoconhecimento com as 20 afirmações do Mini-IPIP, itens do IPIP em domínio público, traduzidos pelo Quizuai.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Quiz", "name": "Cinco traços em 20 afirmações · Quizuai", "description": "Questionário de autoconhecimento com as 20 afirmações do Mini-IPIP, itens do IPIP em domínio público, traduzidos pelo Quizuai.", "url": "https://quizuai.online/cinco-tracos/", "inLanguage": "pt-BR", "isPartOf": {"@type": "WebSite", "name": "Quizuai", "url": "https://quizuai.online/"}}</script>
+<style>body{margin:0;background:#1b0a20;padding:24px 12px 56px}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap');
+*{box-sizing:border-box}
+.qz{--plum:#2b123f;--plum2:#3d1a57;--cream:#f7ecd7;--mustard:#e3a008;--terra:#c96f4a;--line:rgba(247,236,215,.22);
+background:linear-gradient(160deg,var(--plum2),var(--plum) 65%);color:var(--cream);border:1px solid var(--line);border-radius:20px;padding:22px 20px 20px;font-family:Georgia,'Times New Roman',serif;max-width:560px;margin:0 auto}
+.qz .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--mustard);font-family:Arial,sans-serif;font-weight:700}
+.qz h1,.qz h2{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.05;margin:8px 0 10px;font-weight:600}
+.qz h1{font-size:38px}.qz h2{font-size:32px}
+.qz p{line-height:1.55;font-size:16px;margin:0 0 14px}
+.qz .note{border-left:3px solid var(--terra);padding:10px 12px;background:rgba(247,236,215,.07);border-radius:0 12px 12px 0;font-size:14px}
+.qz .meta{font-family:Arial,sans-serif;font-size:13px;opacity:.85}
+.qz button{font-family:Arial,sans-serif;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:rgba(247,236,215,.08);color:var(--cream);padding:13px 18px;font-size:15px;width:100%;text-align:left;margin:0 0 10px;transition:background .15s,transform .15s}
+.qz button:active{transform:scale(.99)}
+.qz button.primary{background:var(--mustard);color:#2b123f;border-color:var(--mustard);font-weight:700;text-align:center}
+.qz button.ghost{width:auto;padding:9px 14px;font-size:13px;background:transparent}
+.qz button.sound{float:right;width:auto;padding:7px 11px;font-size:12px;margin:0 0 8px 10px;text-align:center}
+.qz button.sel{background:rgba(227,160,8,.28);border-color:var(--mustard)}
+.qz .num{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:rgba(247,236,215,.14);margin-right:10px;font-weight:700}
+.qz .bar{height:6px;background:rgba(247,236,215,.16);border-radius:99px;overflow:hidden;margin:14px 0 18px}
+.qz .bar i{display:block;height:100%;background:var(--mustard);border-radius:99px;transition:width .25s}
+.qz .stmt{font-family:'Cormorant Garamond',Georgia,serif;font-size:31px;line-height:1.15;margin:6px 0 20px;min-height:72px}
+.qz textarea{width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:rgba(247,236,215,.08);color:var(--cream);padding:13px;font-family:Georgia,serif;font-size:16px;line-height:1.5;resize:vertical;margin-bottom:12px}
+.qz textarea::placeholder{color:rgba(247,236,215,.55)}
+.qz .trait{margin:0 0 16px}
+.qz .trait .row{display:flex;justify-content:space-between;gap:12px;font-family:Arial,sans-serif;font-size:14px;margin-bottom:6px}
+.qz .trait .score{color:var(--mustard);font-weight:700;white-space:nowrap}
+.qz .track{height:10px;background:rgba(247,236,215,.15);border-radius:99px;overflow:hidden}
+.qz .track i{display:block;height:100%;background:linear-gradient(90deg,var(--terra),var(--mustard));border-radius:99px}
+.qz .trait small{display:block;margin-top:6px;font-size:14px;line-height:1.45;opacity:.92}
+.qz .reading{background:rgba(247,236,215,.08);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}
+.qz .reading h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:0 0 8px}
+.qz .foot{font-size:12.5px;line-height:1.5;opacity:.78;margin-top:14px}
+.qz .feedback{font-family:Arial,sans-serif;font-size:13px;color:var(--mustard);min-height:18px;text-align:center}
+</style>
+<div class="qz" id="qz"></div>
+<script>
+(function(){
+var ITEMS=[
+{t:'Sou a alma da festa.',f:0,r:false},
+{t:'Tenho empatia pelos sentimentos dos outros.',f:1,r:false},
+{t:'Resolvo os afazeres sem deixar para depois.',f:2,r:false},
+{t:'Tenho mudanças frequentes de humor.',f:3,r:false},
+{t:'Tenho uma imaginação vívida.',f:4,r:false},
+{t:'Não falo muito.',f:0,r:true},
+{t:'Não me interesso pelos problemas dos outros.',f:1,r:true},
+{t:'Costumo esquecer de guardar as coisas no lugar.',f:2,r:true},
+{t:'Sou uma pessoa relaxada na maior parte do tempo.',f:3,r:true},
+{t:'Não me interesso por ideias abstratas.',f:4,r:true},
+{t:'Converso com muita gente diferente em festas.',f:0,r:false},
+{t:'Sinto as emoções dos outros.',f:1,r:false},
+{t:'Gosto de ordem.',f:2,r:false},
+{t:'Me chateio com facilidade.',f:3,r:false},
+{t:'Tenho dificuldade para entender ideias abstratas.',f:4,r:true},
+{t:'Fico em segundo plano.',f:0,r:true},
+{t:'Não me interesso realmente pelos outros.',f:1,r:true},
+{t:'Faço bagunça com as coisas.',f:2,r:true},
+{t:'Raramente me sinto para baixo.',f:3,r:true},
+{t:'Não tenho uma boa imaginação.',f:4,r:true}
+];
+var TRAITS=[
+{name:'Extroversão',low:'Você tende a recarregar em ambientes calmos e com pouca gente. Silêncio, para você, também é companhia.',mid:'Você transita entre gente e recolhimento conforme o dia e a companhia, sem precisar de palco o tempo todo.',high:'Gente, conversa e movimento costumam te dar energia. Você tende a ocupar o ambiente com presença.'},
+{name:'Amabilidade',low:'Você tende a ser mais direto e a proteger seus limites, sem absorver o problema de todo mundo.',mid:'Você se importa com os outros, mas também sabe dizer não quando precisa cuidar de si.',high:'Os sentimentos dos outros chegam fácil até você. Cooperação e cuidado tendem a vir antes da disputa.'},
+{name:'Conscienciosidade',low:'Improviso e flexibilidade falam mais alto que ordem. Você resolve no caminho, do seu jeito.',mid:'Você gosta de alguma ordem, mas não deixa a planilha mandar na vida.',high:'Ordem, conclusão e previsibilidade te dão chão. Você tende a terminar o que começa.'},
+{name:'Sensibilidade emocional',low:'Seu humor tende a ficar estável e você se recupera rápido dos abalos do dia.',mid:'Você sente os abalos, mas costuma voltar ao eixo sem ficar preso neles por muito tempo.',high:'Você percebe as variações do clima interno com intensidade. Sentir forte também é uma forma de perceber o mundo.'},
+{name:'Imaginação',low:'Seu pé fica no concreto: o prático, o visível e o que funciona aqui e agora.',mid:'Você mistura pé no chão com curiosidade, conforme o assunto te chama.',high:'Ideias abstratas, imagens e possibilidades te atraem. Sua cabeça gosta de viajar antes do corpo.'}
+];
+var ANCHORS=['Não combina nada comigo','Combina pouco comigo','Mais ou menos','Combina bastante comigo','Combina muito comigo'];
+var defaults={step:-1,answers:Array(20).fill(null),freeDefeito:'',freeCriticas:'',done:false,som:true};
+var state=window.hatchWidget.getState(defaults);
+state.answers=Array.isArray(state.answers)&&state.answers.length===20?state.answers:Array(20).fill(null);
+state.freeDefeito=state.freeDefeito||'';
+state.freeCriticas=state.freeCriticas||'';
+state.som=state.som!==false;
+var feedback='';
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function save(next){
+  var merged={};
+  for(var k in next)merged[k]=next[k];
+  if(merged.som===undefined)merged.som=state.som!==false;
+  state=merged;window.hatchWidget.setState(merged);render();
+}
+var audioCtx=null;
+function blip(kind){
+  if(state.som===false)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioCtx=audioCtx||new AC();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var t=audioCtx.currentTime;
+    var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    var freq=kind==='primary'?740:(kind==='ghost'?380:560);
+    osc.type='sine';
+    osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.18,t+0.07);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start(t);osc.stop(t+0.1);
+  }catch(e){}
+}
+function addSoundButton(el){
+  el.insertAdjacentHTML('afterbegin','<button class="sound" id="soundBtn" aria-label="Ligar ou desligar o som dos botões">Som: '+(state.som===false?'desligado':'ligado')+'</button>');
+  document.getElementById('soundBtn').onclick=function(){
+    var ligar=state.som===false;
+    var next={};for(var k in state)next[k]=state[k];next.som=ligar;
+    save(next);
+    if(ligar)setTimeout(function(){blip('primary');},0);
+  };
+  Array.prototype.forEach.call(el.querySelectorAll('button'),function(b){
+    if(b.id==='soundBtn')return;
+    b.addEventListener('click',function(){
+      blip(b.classList.contains('primary')?'primary':(b.classList.contains('ghost')?'ghost':'normal'));
+    });
+  });
+}
+function scores(){
+  var s=[0,0,0,0,0];
+  ITEMS.forEach(function(it,i){var v=state.answers[i]||3;s[it.f]+=it.r?(6-v):v;});
+  return s;
+}
+function band(score){return score<=9?'low':(score>=16?'high':'mid');}
+function readingText(sc){
+  var order=sc.map(function(v,i){return{v:v,i:i};}).sort(function(a,b){return b.v-a.v;});
+  var top=order[0],bottom=order[order.length-1];
+  var txt='Pelas suas respostas, o traço que mais aparece é '+TRAITS[top.i].name.toLowerCase()+'. '+TRAITS[top.i][band(top.v)]+' ';
+  txt+='Na outra ponta, '+TRAITS[bottom.i].name.toLowerCase()+' aparece menos, e isso também conta uma história: '+TRAITS[bottom.i][band(bottom.v)]+' ';
+  txt+='Nenhum desses números é um veredito sobre você. São tendências que você reconheceu em si hoje, e tendência boa é a que a gente pode olhar de frente, sem medo e sem vaidade.';
+  var defeito=(state.freeDefeito||'').trim();
+  var criticas=(state.freeCriticas||'').trim();
+  if(defeito){
+    txt+=' Você contou um defeito que sabe que tem: “'+defeito+'” Repare onde ele conversa com as barrinhas. Admitir um defeito já diz muito sobre a coragem de se olhar.';
+  }
+  if(criticas){
+    txt+=' E as críticas que você achou injustas foram estas: “'+criticas+'” Não cabe aqui decidir se eram justas. Repare no padrão dos rótulos e no porquê de eles pegarem tanto em você.';
+  }
+  if(defeito&&criticas){
+    txt+=' Um é a confissão, o outro é a defesa. Onde os dois se encontram, mora uma parte importante do seu autoconhecimento.';
+  }
+  return txt;
+}
+var leituraGemma='',gemmaPedida=false;
+function shareText(sc){
+  var lines=TRAITS.map(function(tr,i){return tr.name+': '+sc[i]+' de 20';}).join('\n');
+  return 'Fiz o questionário de autoconhecimento do Quizuai, com as 20 afirmações do Mini-IPIP.\n\n'+lines+'\n\n'+(leituraGemma||readingText(sc))+'\n\nNão é teste psicológico nem diagnóstico, é reflexão. Faça também no Quizuai: https://quizuai.online/cinco-tracos/';
+}
+function render(){
+  var el=document.getElementById('qz');
+  if(state.done){
+    var sc=scores();
+    var traits=TRAITS.map(function(tr,i){
+      var pct=Math.round((sc[i]-4)/16*100);
+      return '<div class="trait"><div class="row"><span>'+tr.name+'</span><span class="score">'+sc[i]+' de 20</span></div><div class="track"><i style="width:'+pct+'%"></i></div><small>'+tr[band(sc[i])]+'</small></div>';
+    }).join('');
+    el.innerHTML='<div class="kicker">Quizuai · Mini-IPIP</div><h2>Seus cinco traços, em leitura</h2>'+traits+
+    '<div class="reading"><h3>Uma leitura para você</h3><p id="leitura-texto">'+esc(leituraGemma||readingText(sc))+'</p></div>'+
+    '<button class="primary" id="share">Compartilhar minha leitura</button>'+
+    '<button id="again">Refazer</button><div class="feedback">'+esc(feedback)+'</div>'+
+    '<p class="foot">As barrinhas mostram só as suas respostas, sem comparação com a população brasileira. As perguntas livres, quando respondidas, entram na leitura e não alteram nenhuma pontuação.</p>';
+    document.getElementById('again').onclick=function(){feedback='';leituraGemma='';gemmaPedida=false;save({step:-1,answers:Array(20).fill(null),freeDefeito:'',freeCriticas:'',done:false});};
+    document.getElementById('share').onclick=function(){
+      var text=shareText(sc);
+      if(navigator.share){navigator.share({title:'Meus cinco traços no Quizuai',text:text}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){feedback='Leitura copiada. É só colar onde quiser.';render();});}
+      else{feedback='Não consegui compartilhar daqui. Faça uma captura da tela.';render();}
+    };
+    addSoundButton(el);
+    if(!gemmaPedida){gemmaPedida=true;
+      fetch('https://quizuai-reformulador.quizuai.workers.dev/reformular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz:'mini-ipip',texto:shareText(sc)})})
+      .then(function(r){return r.json();}).then(function(d){
+        var t=(d&&(d.leitura||d.texto||d.resposta))||'';
+        if(t){leituraGemma=t;var p=document.getElementById('leitura-texto');if(p)p.textContent=t;}
+      }).catch(function(){});
+    }
+    return;
+  }
+  if(state.step===-1){
+    el.innerHTML='<div class="kicker">Quizuai · autoconhecimento</div><h1>Cinco traços em 20 afirmações</h1>'+
+    '<p>Marque o quanto cada afirmação combina com você. São 20, quatro para cada traço. No fim, se quiser, duas perguntas livres opcionais, que não contam na pontuação e servem só para personalizar a leitura.</p>'+
+    '<p class="note">Questionário de autoconhecimento com as 20 afirmações do Mini-IPIP (Donnellan e colegas, 2006), itens do IPIP em domínio público, traduzidos pelo Quizuai. Não é teste psicológico, não é avaliação profissional e não diagnostica. A tradução não é uma adaptação validada para o Brasil: o resultado mostra tendências nas suas respostas, não uma medida clínica nem uma comparação com a população brasileira.</p>'+
+    '<button class="primary" id="start">Começar</button><p class="meta"><a href="../" style="color:var(--mustard)">Voltar ao Quizuai</a></p>';
+    document.getElementById('start').onclick=function(){save({step:0,answers:state.answers,freeDefeito:state.freeDefeito,freeCriticas:state.freeCriticas,done:false});};
+    addSoundButton(el);
+    if(!gemmaPedida){gemmaPedida=true;
+      fetch('https://quizuai-reformulador.quizuai.workers.dev/reformular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz:'mini-ipip',texto:shareText(sc)})})
+      .then(function(r){return r.json();}).then(function(d){
+        var t=(d&&(d.leitura||d.texto||d.resposta))||'';
+        if(t){leituraGemma=t;var p=document.getElementById('leitura-texto');if(p)p.textContent=t;}
+      }).catch(function(){});
+    }
+    return;
+  }
+  if(state.step===20||state.step===21){
+    var isDefeito=state.step===20;
+    var titulo=isDefeito?'Um defeito seu':'Críticas injustas';
+    var pergunta=isDefeito?'Me conte um defeito que você sabe que tem, em uma ou duas frases, do seu jeito.':'Quais críticas você já recebeu que achou injustas? Conte em uma ou duas frases, do seu jeito.';
+    var placeholder=isDefeito?'Eu sei que eu...':'Já me chamaram de preguiçoso, de...';
+    var valor=isDefeito?state.freeDefeito:state.freeCriticas;
+    el.innerHTML='<div class="kicker">Pergunta livre '+(isDefeito?'1':'2')+' de 2 · opcional</div><h2>'+titulo+'</h2>'+
+    '<div class="bar"><i style="width:100%"></i></div>'+
+    '<p>'+pergunta+' É opcional, pode pular sem problema, e não muda nenhuma pontuação: serve só para a leitura conversar com você.</p>'+
+    '<textarea id="free" placeholder="'+placeholder+'">'+esc(valor)+'</textarea>'+
+    '<button class="primary" id="finish">'+(isDefeito?'Continuar':'Ver meu resultado')+'</button>'+
+    '<button id="skip">'+(isDefeito?'Pular esta pergunta':'Pular e ver o resultado')+'</button>'+
+    '<button class="ghost" id="back">Voltar</button>';
+    var ta=document.getElementById('free');
+    function comValor(v){
+      return {step:state.step,answers:state.answers,freeDefeito:isDefeito?v:state.freeDefeito,freeCriticas:isDefeito?state.freeCriticas:v,done:false,som:state.som};
+    }
+    ta.addEventListener('change',function(){state=comValor(ta.value);window.hatchWidget.setState(state);});
+    document.getElementById('finish').onclick=function(){
+      var next=comValor(ta.value);
+      if(isDefeito){next.step=21;save(next);}else{next.done=true;save(next);}
+    };
+    document.getElementById('skip').onclick=function(){
+      var next=comValor('');
+      if(isDefeito){next.step=21;save(next);}else{next.done=true;save(next);}
+    };
+    document.getElementById('back').onclick=function(){
+      var next=comValor(ta.value);next.step=isDefeito?19:20;save(next);
+    };
+    addSoundButton(el);
+    if(!gemmaPedida){gemmaPedida=true;
+      fetch('https://quizuai-reformulador.quizuai.workers.dev/reformular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz:'mini-ipip',texto:shareText(sc)})})
+      .then(function(r){return r.json();}).then(function(d){
+        var t=(d&&(d.leitura||d.texto||d.resposta))||'';
+        if(t){leituraGemma=t;var p=document.getElementById('leitura-texto');if(p)p.textContent=t;}
+      }).catch(function(){});
+    }
+    return;
+  }
+  var i=state.step,it=ITEMS[i];
+  var opts=ANCHORS.map(function(a,v){
+    var val=v+1,sel=state.answers[i]===val?' sel':'';
+    return '<button class="opt'+sel+'" data-v="'+val+'"><span class="num">'+val+'</span>'+a+'</button>';
+  }).join('');
+  el.innerHTML='<div class="kicker">Afirmação '+(i+1)+' de 20</div>'+
+  '<div class="bar"><i style="width:'+Math.round(i/20*100)+'%"></i></div>'+
+  '<div class="stmt">'+esc(it.t)+'</div>'+opts+
+  (i>0?'<button class="ghost" id="back">Voltar</button>':'');
+  Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){
+    b.onclick=function(){
+      var ans=state.answers.slice();ans[i]=parseInt(b.getAttribute('data-v'),10);
+      save({step:i+1,answers:ans,freeDefeito:state.freeDefeito,freeCriticas:state.freeCriticas,done:false});
+    };
+  });
+  var back=document.getElementById('back');
+  if(back)back.onclick=function(){save({step:i-1,answers:state.answers,freeDefeito:state.freeDefeito,freeCriticas:state.freeCriticas,done:false});};
+  addSoundButton(el);
+}
+window.addEventListener('hatch-widget-state',function(e){if(e.detail&&e.detail.state){state=e.detail.state;render();}});
+render();
+})();
+</script>
+
+</body></html>
