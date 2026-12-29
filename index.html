@@ -300,7 +300,45 @@ footer{margin-top:38px;padding:22px 0 38px;border-top:1px solid var(--line);colo
     <p class="note">Os questionários do Quizuai são instrumentos de reflexão e exploração pessoal. Seus resultados não substituem avaliações profissionais nem devem ser tratados como diagnósticos.</p>
   </section>
 </main>
-<footer>© 2026 Quizuai. Questionários para reflexão e autoconhecimento.<nav aria-label="Links institucionais" style="margin-top:10px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><a href="/privacidade/" style="color:inherit">Política de Privacidade</a><a href="/termos/" style="color:inherit">Termos de Uso</a></nav></footer>
+<footer>© 2026 Quizuai. Questionários para reflexão e autoconhecimento.<nav aria-label="Links institucionais" style="margin-top:10px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><a href="#" data-caixa="privacidade" style="color:inherit">Política de Privacidade</a><a href="#" data-caixa="termos" style="color:inherit">Termos de Uso</a><a href="#" data-caixa="trabalhe" style="color:inherit">Trabalhe conosco</a><a href="#" data-caixa="contato" style="color:inherit">Contato</a><a href="#" data-caixa="anuncie" style="color:inherit">Anuncie aqui</a></nav></footer>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
+
+<div id="cortina" hidden style="position:fixed;inset:0;background:rgba(43,16,53,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px">
+ <div style="background:#3a1747;color:#f3e9d2;border:1px solid #d9a441;border-radius:20px;max-width:440px;width:100%;padding:26px;font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.45;max-height:88vh;overflow:auto">
+  <h2 id="caixa-titulo" style="margin:0 0 10px;text-align:center"></h2>
+  <div id="caixa-corpo"></div>
+  <div style="text-align:center;margin-top:16px"><button id="caixa-fechar" style="background:#d9a441;color:#2b1035;border:0;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:20px;font-weight:600;cursor:pointer">Fechar</button></div>
+ </div>
+</div>
+<script>
+(function(){
+ const cortina=document.getElementById('cortina'),titulo=document.getElementById('caixa-titulo'),corpo=document.getElementById('caixa-corpo');
+ const campo='width:100%;margin:6px 0 12px;padding:10px;border-radius:10px;border:1px solid #5a2d6e;background:#2b1035;color:#f3e9d2;font-family:inherit;font-size:19px';
+ function form(assunto,rotulos){
+  return rotulos.map(r=>'<label>'+r+'<input data-rotulo="'+r+'" style="'+campo+'"></label>').join('')+
+  '<label>Mensagem<textarea data-rotulo="Mensagem" style="'+campo+'min-height:80px"></textarea></label>'+
+  '<div style="text-align:center"><button id="caixa-enviar" style="background:#d9a441;color:#2b1035;border:0;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:20px;font-weight:600;cursor:pointer">Enviar</button></div>'+
+  '<p style="text-align:center;opacity:.8">Vai para quizuai@muse.ai</p>';
+ }
+ const caixas={
+  privacidade:['Política de Privacidade','<p>Suas respostas ficam no seu aparelho e só são enviadas para gerar a leitura, sem guardar seu nome. Contagem de visitas é anônima e invisível.</p><p style="text-align:center"><a href="/privacidade/" style="color:#d9a441">Ler a política completa</a></p>'],
+  termos:['Termos de Uso','<p>Os questionários são para reflexão e autoconhecimento. Não substituem avaliação profissional e não são diagnóstico.</p><p style="text-align:center"><a href="/termos/" style="color:#d9a441">Ler os termos completos</a></p>'],
+  trabalhe:['Trabalhe conosco',form('Trabalhe conosco',['Seu nome','Seu e-mail','O que você faz'])],
+  contato:['Contato',form('Contato',['Seu nome','Seu e-mail'])],
+  anuncie:['Anuncie aqui',form('Anuncie aqui',['Seu nome','Empresa','Seu e-mail','Telefone ou WhatsApp','O que quer anunciar'])]
+ };
+ document.querySelectorAll('[data-caixa]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  const c=caixas[a.dataset.caixa];titulo.textContent=c[0];corpo.innerHTML=c[1];cortina.hidden=false;
+  const enviar=document.getElementById('caixa-enviar');
+  if(enviar)enviar.onclick=()=>{
+   const linhas=[...corpo.querySelectorAll('[data-rotulo]')].map(el=>el.dataset.rotulo+': '+el.value.trim()).join('\n');
+   location.href='mailto:quizuai@muse.ai?subject='+encodeURIComponent(c[0]+' | Quizuai')+'&body='+encodeURIComponent(linhas);
+  };
+ }));
+ document.getElementById('caixa-fechar').onclick=()=>cortina.hidden=true;
+ cortina.addEventListener('click',e=>{if(e.target===cortina)cortina.hidden=true;});
+})();
+</script>
 </body>
 </html>
