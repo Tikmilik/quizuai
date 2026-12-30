@@ -549,8 +549,32 @@ function leituraLocal() {
   document.getElementById('leitura').textContent = leituraFinal;
 })();
 
+let audioDia = null, audioUrl = null;
+async function carregaAudioDia(){
+  try {
+    const r = await fetch('audio-hoje.json?v=' + hoje);
+    if (!r.ok) return null;
+    const meta = await r.json();
+    if (!meta || meta.data !== hoje || !meta.partes) return null;
+    const textos = await Promise.all(Array.from({length: meta.partes}, (_, i) =>
+      fetch('audio-partes/parte-' + String(i).padStart(2,'0') + '.txt?v=' + hoje).then(x => x.text())));
+    const bin = atob(textos.join('').replace(/\s/g,''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    audioUrl = URL.createObjectURL(new Blob([bytes], {type:'audio/mpeg'}));
+    audioDia = new Audio(audioUrl);
+    audioDia.onended = () => { document.getElementById('ouvir').textContent = 'Ouvir'; };
+    return audioDia;
+  } catch (e) { return null; }
+}
 let falando = false;
-document.getElementById('ouvir').onclick = function(){
+document.getElementById('ouvir').onclick = async function(){
+  if (audioDia && !audioDia.paused) { audioDia.pause(); this.textContent = 'Continuar'; return; }
+  if (audioDia && audioDia.paused && audioDia.currentTime > 0) { audioDia.play(); this.textContent = 'Pausar'; return; }
+  this.textContent = 'Preparando a voz…';
+  const audio = await carregaAudioDia();
+  if (audio) { audio.play(); this.textContent = 'Pausar'; return; }
+  this.textContent = 'Ouvir';
   if (!('speechSynthesis' in window)) { alert('Este aparelho não tem leitura em voz.'); return; }
   if (falando && speechSynthesis.speaking && !speechSynthesis.paused) {
     speechSynthesis.pause(); this.textContent = 'Continuar'; return;
