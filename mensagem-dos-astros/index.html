@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mensagem dos Astros | Quizuai</title>
+<meta name="description" content="Leitura diária do trânsito dos astros, com a Lua, Mercúrio, Vênus e Marte, fase da Lua, viradas de horário e horas planetárias. Referência Brasília.">
+<link rel="canonical" href="https://quizuai.online/mensagem-dos-astros/">
+<meta property="og:title" content="Mensagem dos Astros | Quizuai">
+<meta property="og:description" content="O céu de hoje, calculado de verdade e lido para você. Cada horário tem sua energia.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quizuai.online/mensagem-dos-astros/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Mensagem dos Astros","description":"Leitura diária do trânsito dos astros no Quizuai, com referência em Brasília.","url":"https://quizuai.online/mensagem-dos-astros/","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Quizuai","url":"https://quizuai.online/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#4a1d52 0%,#2b1035 55%,#1d0a24 100%);color:#f3e9d2;font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.55;min-height:100vh}
+main{max-width:680px;margin:0 auto;padding:26px 18px 64px}
+.topo{display:flex;justify-content:space-between;align-items:center}
+.topo a{color:#d9a441;text-decoration:none;letter-spacing:.22em;font-size:14px;text-transform:uppercase}
+.kicker{letter-spacing:.22em;text-transform:uppercase;color:#d9a441;font-size:14px;text-align:center;margin:26px 0 4px}
+h1{font-size:48px;line-height:1.05;margin:4px 0 6px;text-align:center;font-weight:600}
+.data{text-align:center;font-style:italic;opacity:.85;margin:0 0 22px}
+.lua-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 24px}
+.lua{width:92px;height:92px;border-radius:50%;background:#e9dcc0;box-shadow:0 0 42px rgba(233,220,192,.35),inset -18px 0 28px rgba(43,16,53,.55);position:relative;overflow:hidden}
+.lua .sombra{position:absolute;inset:0;border-radius:50%;background:#2b1035;opacity:.88}
+.lua-label{text-align:center;font-size:19px}
+.lua-label b{color:#f2c15c}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px}
+.chip{background:rgba(58,23,71,.85);border:1px solid #6b3a7d;border-radius:999px;padding:5px 14px;font-size:18px}
+.chip b{color:#f2c15c;font-weight:600}
+.card{background:rgba(58,23,71,.72);border:1px solid #5a2d6e;border-radius:20px;padding:20px 22px;margin:16px 0;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.card h2{margin:0 0 10px;font-size:27px;color:#f2c15c;font-weight:600}
+.relogio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.relogio div{background:rgba(43,16,53,.65);border:1px solid #5a2d6e;border-radius:14px;padding:12px 14px}
+.relogio span{display:block;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d9a441}
+.relogio b{font-size:23px;font-weight:600}
+.viradas{list-style:none;margin:0;padding:0}
+.viradas li{padding:7px 0;border-bottom:1px solid rgba(217,164,65,.16)}
+.viradas li:last-child{border-bottom:0}
+.viradas time{color:#f2c15c;font-weight:700;margin-right:10px}
+#leitura{white-space:pre-wrap;font-size:22px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 6px}
+button{background:linear-gradient(180deg,#eec25e,#d9a441);color:#2b1035;border:0;border-radius:999px;padding:12px 26px;font-family:inherit;font-size:21px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #8a5f14,0 12px 22px rgba(0,0,0,.35)}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5f14}
+button.secundario{background:rgba(58,23,71,.9);color:#f3e9d2;border:1px solid #6b3a7d;box-shadow:0 6px 0 #24102e}
+small{opacity:.78}
+.centro{text-align:center}
+a{color:#d9a441}
+@media(max-width:520px){h1{font-size:40px}.relogio{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topo"><a href="/">Quizuai</a><a href="/?filtro=oraculos">Oráculos</a></div>
+  <p class="kicker">Oráculos · Trânsito dos astros</p>
+  <h1>Mensagem dos Astros</h1>
+  <p class="data" id="data"></p>
+
+  <div class="lua-wrap">
+    <div class="lua" aria-hidden="true"><div class="sombra" id="luaSombra"></div></div>
+    <div class="lua-label" id="luaLabel"></div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <section class="card">
+    <h2>Relógio do céu</h2>
+    <div class="relogio" id="relogio"></div>
+    <p class="centro" style="margin:16px 0 2px"><button class="secundario" id="localBtn" type="button">Usar minha localização</button></p>
+    <p class="centro"><small id="localNota">Referência de Brasília. Com a sua localização, o relógio ajusta para o seu horizonte, sem guardar nem enviar nada.</small></p>
+  </section>
+
+  <section class="card">
+    <h2>Viradas de hoje</h2>
+    <ul class="viradas" id="viradas"></ul>
+  </section>
+
+  <section class="card">
+    <h2>A mensagem de hoje</h2>
+    <div id="leitura">Olhando o céu de hoje…</div>
+    <div class="acoes">
+      <button id="ouvir" type="button">Ouvir</button>
+      <button id="compartilhar" type="button">Compartilhar</button>
+    </div>
+  </section>
+
+  <p class="centro"><small>Leitura geral do trânsito, para reflexão. O céu é calculado e a interpretação é feita uma vez por dia. Não substitui o olhar de um astrólogo sobre o seu mapa.</small></p>
+  <p class="centro"><small><a href="/">Voltar ao Quizuai</a></small></p>
+</main>
+<script>
+// Efeméride compacta (método de Paul Schlyter, perturbações principais da Lua,
+// Júpiter e Saturno). Precisão típica de poucos minutos de arco: suficiente
+// para signo, aspecto e horário da leitura diária.
+const RAD = Math.PI / 180;
+const rev = x => ((x % 360) + 360) % 360;
+const sinD = x => Math.sin(x * RAD), cosD = x => Math.cos(x * RAD), tanD = x => Math.tan(x * RAD);
+const atan2D = (y, x) => rev(Math.atan2(y, x) / RAD);
+const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) / RAD;
+const acosD = x => Math.acos(Math.max(-1, Math.min(1, x))) / RAD;
+
+function dayNumber(date) {
+  // Dias desde 1999-12-31 00:00 UT (d=0), escala de Schlyter.
+  return (date.getTime() - Date.UTC(1999, 11, 31)) / 86400000;
+}
+
+const ELEMENTS = {
+  Sol:     d => [0, 0, 282.9404 + 4.70935e-5 * d, 1, 0.016709 - 1.151e-9 * d, 356.0470 + 0.9856002585 * d],
+  Lua:     d => [125.1228 - 0.0529538083 * d, 5.1454, 318.0634 + 0.1643573223 * d, 60.2666, 0.054900, 115.3654 + 13.0649929509 * d],
+  Mercurio:d => [48.3313 + 3.24587e-5 * d, 7.0047 + 5.00e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d],
+  Venus:   d => [76.6799 + 2.46590e-5 * d, 3.3946 + 2.75e-8 * d, 54.8910 + 1.38374e-5 * d, 0.723330, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d],
+  Marte:   d => [49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d],
+  Jupiter: d => [100.4542 + 2.76854e-5 * d, 1.3030 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.8950 + 0.0830853001 * d],
+  Saturno: d => [113.6634 + 2.38980e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.9670 + 0.0334442282 * d],
+};
+
+function orbitPos(el) {
+  const [N, i, w, a, e] = el;
+  let M = rev(el[5]);
+  let E = M + e / RAD * sinD(M) * (1 + e * cosD(M));
+  for (let k = 0; k < 12; k++) {
+    const E1 = E - (E - e / RAD * sinD(E) - M) / (1 - e * cosD(E));
+    if (Math.abs(E1 - E) < 1e-7) { E = E1; break; }
+    E = E1;
+  }
+  const xv = a * (cosD(E) - e), yv = a * Math.sqrt(1 - e * e) * sinD(E);
+  const v = atan2D(yv, xv), r = Math.hypot(xv, yv);
+  const xh = r * (cosD(N) * cosD(v + w) - sinD(N) * sinD(v + w) * cosD(i));
+  const yh = r * (sinD(N) * cosD(v + w) + cosD(N) * sinD(v + w) * cosD(i));
+  const zh = r * sinD(v + w) * sinD(i);
+  return { lon: atan2D(yh, xh), lat: Math.atan2(zh, Math.hypot(xh, yh)) / RAD, r, xh, yh, zh, M, N, w };
+}
+
+function sunPos(d) {
+  const el = ELEMENTS.Sol(d);
+  const [, , w, , e] = el, M = rev(el[5]);
+  const E = M + e / RAD * sinD(M) * (1 + e * cosD(M));
+  const xv = cosD(E) - e, yv = Math.sqrt(1 - e * e) * sinD(E);
+  const v = atan2D(yv, xv), r = Math.hypot(xv, yv);
+  const lon = rev(v + w);
+  return { lon, lat: 0, r, xs: r * cosD(lon), ys: r * sinD(lon), M, w, meanLon: rev(M + w) };
+}
+
+function bodyPos(name, date) {
+  const d = dayNumber(date);
+  const sun = sunPos(d);
+  if (name === 'Sol') return { lon: sun.lon, lat: 0, r: sun.r };
+  const p = orbitPos(ELEMENTS[name](d));
+  let lon = p.lon, lat = p.lat, r = p.r;
+  if (name === 'Lua') {
+    const Ms = sun.M, Mm = p.M, Nm = p.N;
+    const Ls = sun.meanLon, Lm = rev(Mm + p.w + Nm);
+    const D = rev(Lm - Ls), F = rev(Lm - Nm);
+    lon += -1.274 * sinD(Mm - 2 * D) + 0.658 * sinD(2 * D) - 0.186 * sinD(Ms)
+      - 0.059 * sinD(2 * Mm - 2 * D) - 0.057 * sinD(Mm - 2 * D + Ms)
+      + 0.053 * sinD(Mm + 2 * D) + 0.046 * sinD(2 * D - Ms) + 0.041 * sinD(Mm - Ms)
+      - 0.035 * sinD(D) - 0.031 * sinD(Mm + Ms) - 0.015 * sinD(2 * F - 2 * D)
+      + 0.011 * sinD(Mm - 4 * D);
+    lat += -0.173 * sinD(F - 2 * D) - 0.055 * sinD(Mm - F - 2 * D)
+      - 0.046 * sinD(Mm + F - 2 * D) + 0.033 * sinD(F + 2 * D) + 0.017 * sinD(2 * Mm + F);
+    return { lon: rev(lon), lat, r };
+  }
+  if (name === 'Jupiter' || name === 'Saturno') {
+    const Mj = rev(ELEMENTS.Jupiter(d)[5]), Ms = rev(ELEMENTS.Saturno(d)[5]);
+    if (name === 'Jupiter') {
+      lon += -0.332 * sinD(2 * Mj - 5 * Ms - 67.6) - 0.056 * sinD(2 * Mj - 2 * Ms + 21)
+        + 0.042 * sinD(3 * Mj - 5 * Ms + 21) - 0.036 * sinD(Mj - 2 * Ms)
+        + 0.022 * cosD(Mj - Ms) + 0.023 * sinD(2 * Mj - 3 * Ms + 52)
+        - 0.016 * sinD(Mj - 5 * Ms - 69);
+    } else {
+      lon += 0.812 * sinD(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosD(2 * Mj - 4 * Ms - 2)
+        + 0.119 * sinD(Mj - 2 * Ms - 3) + 0.046 * sinD(2 * Mj - 6 * Ms - 69)
+        + 0.014 * sinD(Mj - 3 * Ms + 32);
+      lat += -0.020 * cosD(2 * Mj - 4 * Ms - 2) + 0.018 * sinD(2 * Mj - 6 * Ms - 49);
+    }
+  }
+  const xh = r * cosD(lon) * cosD(lat), yh = r * sinD(lon) * cosD(lat), zh = r * sinD(lat);
+  const xg = xh + sun.xs, yg = yh + sun.ys;
+  return { lon: atan2D(yg, xg), lat: Math.atan2(zh, Math.hypot(xg, yg)) / RAD, r: Math.hypot(xg, yg, zh) };
+}
+
+function velocity(name, date) {
+  const h = 6 * 3600000;
+  const a = bodyPos(name, new Date(date.getTime() - h)).lon;
+  const b = bodyPos(name, new Date(date.getTime() + h)).lon;
+  let diff = b - a;
+  if (diff > 180) diff -= 360; if (diff < -180) diff += 360;
+  return diff / 0.5; // graus por dia
+}
+
+function obliquity(date) { return 23.4393 - 3.563e-7 * dayNumber(date); }
+
+function lstDeg(date, lonEast) {
+  const d = dayNumber(date), sun = sunPos(d);
+  const utHours = (date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600);
+  return rev(sun.meanLon + 180 + utHours * 15 + lonEast);
+}
+
+function ascendant(date, lat, lonEast) {
+  const ramc = lstDeg(date, lonEast), eps = obliquity(date);
+  return atan2D(cosD(ramc), -(sinD(ramc) * cosD(eps) + tanD(lat) * sinD(eps)));
+}
+
+function sunAltitude(date, lat, lonEast) {
+  const sun = bodyPos('Sol', date), eps = obliquity(date);
+  const ra = atan2D(sinD(sun.lon) * cosD(eps), cosD(sun.lon));
+  const dec = asinD(sinD(eps) * sinD(sun.lon));
+  const ha = rev(lstDeg(date, lonEast) - ra + 180) - 180;
+  return asinD(sinD(lat) * sinD(dec) + cosD(lat) * cosD(dec) * cosD(ha));
+}
+
+// Nascer/pôr do Sol (altitude -0,833°) no dia civil local dado por
+// startUtc..endUtc; devolve Date ou null.
+function sunCrossing(startUtc, endUtc, lat, lonEast, rising) {
+  const step = 5 * 60000;
+  let prevT = startUtc.getTime(), prevA = sunAltitude(startUtc, lat, lonEast) + 0.833;
+  for (let t = prevT + step; t <= endUtc.getTime(); t += step) {
+    const a = sunAltitude(new Date(t), lat, lonEast) + 0.833;
+    if ((rising && prevA < 0 && a >= 0) || (!rising && prevA > 0 && a <= 0)) {
+      let lo = prevT, hi = t;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2, am = sunAltitude(new Date(mid), lat, lonEast) + 0.833;
+        if ((rising && am < 0) || (!rising && am > 0)) lo = mid; else hi = mid;
+      }
+      return new Date((lo + hi) / 2);
+    }
+    prevT = t; prevA = a;
+  }
+  return null;
+}
+
+const SIGNS = ['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes'];
+const signOf = lon => SIGNS[Math.floor(rev(lon) / 30)];
+const degInSign = lon => rev(lon) % 30;
+
+// Céu do dia: ficha exata para a Gemma e relógio do céu para a página.
+// Referência padrão: Brasília. Horários em America/Sao_Paulo (UTC-3, sem
+// horário de verão desde 2019).
+const BRASILIA = { lat: -15.7939, lon: -47.8828, nome: 'Brasília' };
+const NAMES = { Sol:'Sol', Lua:'Lua', Mercurio:'Mercúrio', Venus:'Vênus', Marte:'Marte', Jupiter:'Júpiter', Saturno:'Saturno' };
+const PROTAGONISTS = ['Lua','Mercurio','Venus','Marte'];
+const ASPECTS = [[0,'conjunção'],[60,'sextil'],[90,'quadratura'],[120,'trígono'],[180,'oposição']];
+
+function brasiliaDateStr(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit' }).format(date);
+}
+function dayBoundsUtc(dateStr) {
+  const start = new Date(dateStr + 'T03:00:00Z'); // meia-noite em Brasília
+  return { start, end: new Date(start.getTime() + 86400000) };
+}
+function fmtTime(date) {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone:'America/Sao_Paulo', hour:'2-digit', minute:'2-digit', hour12:false }).format(date);
+}
+function fmtDeg(lon) {
+  const d = degInSign(lon), whole = Math.floor(d), min = Math.round((d - whole) * 60);
+  return whole + '°' + String(min).padStart(2,'0') + '′ de ' + signOf(lon);
+}
+function separation(a, b) { return Math.abs(((a - b + 540) % 360) - 180); }
+
+function moonPhase(date) {
+  const elong = rev(bodyPos('Lua', date).lon - bodyPos('Sol', date).lon);
+  const illum = (1 - cosD(elong)) / 2;
+  const names = ['Lua nova','Lua crescente','Quarto crescente','Lua gibosa crescente','Lua cheia','Lua gibosa minguante','Quarto minguante','Lua balsâmica'];
+  const idx = Math.floor(((elong + 22.5) % 360) / 45);
+  return { elong, illum, name: names[idx], waxing: elong < 180 };
+}
+
+// Eventos exatos num intervalo: aspectos, ingressos, estações.
+function findCrossings(fn, start, end, stepMin = 10) {
+  const out = [];
+  let prevT = start.getTime(), prevV = fn(new Date(prevT));
+  for (let t = prevT + stepMin * 60000; t <= end.getTime(); t += stepMin * 60000) {
+    const v = fn(new Date(t));
+    if (prevV === 0 || (prevV < 0 && v > 0) || (prevV > 0 && v < 0)) {
+      let lo = prevT, hi = t, vlo = prevV;
+      for (let k = 0; k < 42; k++) {
+        const mid = (lo + hi) / 2, vm = fn(new Date(mid));
+        if ((vlo < 0 && vm < 0) || (vlo > 0 && vm > 0)) { lo = mid; vlo = vm; } else hi = mid;
+      }
+      out.push(new Date((lo + hi) / 2));
+    }
+    prevT = t; prevV = v;
+  }
+  return out;
+}
+const signedDiff = (a, b) => ((a - b + 540) % 360) - 180;
+
+function aspectEvents(start, end) {
+  const pairs = [];
+  for (const other of ['Sol','Mercurio','Venus','Marte','Jupiter','Saturno']) pairs.push(['Lua', other]);
+  pairs.push(['Mercurio','Venus'],['Mercurio','Marte'],['Venus','Marte']);
+  for (const p of PROTAGONISTS) { pairs.push([p,'Jupiter'],[p,'Saturno']); }
+  const seen = new Set(), events = [];
+  for (const [a,b] of pairs) {
+    const key = [a,b].sort().join('-');
+    if (seen.has(key)) continue; seen.add(key);
+    for (const [angle, name] of ASPECTS) {
+      const fn = date => {
+        const diff = signedDiff(bodyPos(a, date).lon, bodyPos(b, date).lon);
+        return angle === 0 ? diff : (angle === 180 ? signedDiff(diff, 180) : Math.abs(diff) - angle);
+      };
+      // Para sextil/quadratura/trígono o sinal de |diff|-ângulo cruza duas
+      // vezes por ciclo; a varredura de 10 min pega o cruzamento do dia.
+      for (const t of findCrossings(fn, start, end)) {
+        if (Math.abs(separation(bodyPos(a,t).lon, bodyPos(b,t).lon) - angle) < 0.2) {
+          events.push({ time:t, a, b, angle, name, kind:'aspecto' });
+        }
+      }
+    }
+  }
+  return events.sort((x,y) => x.time - y.time);
+}
+
+function ingressEvents(start, end) {
+  const events = [];
+  for (const name of [...PROTAGONISTS, 'Jupiter', 'Saturno']) {
+    const fn = date => {
+      const lon = bodyPos(name, date).lon;
+      return ((lon % 30) + 30) % 30 - 15; // cruza zero ao entrar em signo novo (15 -> -15 tratado abaixo)
+    };
+    // Varredura direta por mudança de signo, mais simples e segura.
+    let prevT = start.getTime(), prevSign = Math.floor(rev(bodyPos(name, start).lon) / 30);
+    for (let t = prevT + 10*60000; t <= end.getTime(); t += 10*60000) {
+      const s = Math.floor(rev(bodyPos(name, new Date(t)).lon) / 30);
+      if (s !== prevSign) {
+        let lo = prevT, hi = t;
+        for (let k = 0; k < 42; k++) {
+          const mid = (lo + hi) / 2;
+          if (Math.floor(rev(bodyPos(name, new Date(mid)).lon) / 30) === prevSign) lo = mid; else hi = mid;
+        }
+        const time = new Date((lo + hi) / 2);
+        events.push({ time, a:name, kind:'ingresso', sign: SIGNS[s] });
+        prevSign = s;
+      }
+      prevT = t;
+    }
+  }
+  return events.sort((x,y) => x.time - y.time);
+}
+
+function stationEvents(start, end) {
+  const events = [];
+  for (const name of ['Mercurio','Venus','Marte','Jupiter','Saturno']) {
+    for (const t of findCrossings(date => velocity(name, date), start, end, 60)) {
+      const before = velocity(name, new Date(t.getTime() - 86400000));
+      events.push({ time:t, a:name, kind:'estacao', retrograde: before > 0 });
+    }
+  }
+  return events;
+}
+
+function planetaryHours(dateStr, lat, lon) {
+  const { start, end } = dayBoundsUtc(dateStr);
+  const sunrise = sunCrossing(start, end, lat, lon, true);
+  const sunset = sunCrossing(start, end, lat, lon, false);
+  if (!sunrise || !sunset) return null;
+  const nextBounds = dayBoundsUtc(brasiliaDateStr(new Date(end.getTime() + 3600000)));
+  const nextSunrise = sunCrossing(end, nextBounds.end, lat, lon, true);
+  const rulers = ['Sol','Lua','Marte','Mercurio','Jupiter','Venus','Saturno']; // domingo..sábado
+  const weekday = new Date(dateStr + 'T12:00:00Z').getUTCDay();
+  const chaldean = ['Saturno','Jupiter','Marte','Sol','Venus','Mercurio','Lua'];
+  let idx = chaldean.indexOf(rulers[weekday]);
+  const hours = [];
+  const dayLen = (sunset - sunrise) / 12, nightLen = ((nextSunrise || end) - sunset) / 12;
+  for (let i = 0; i < 12; i++) hours.push({ ruler: chaldean[(idx + i) % 7], start: new Date(sunrise.getTime() + i * dayLen), end: new Date(sunrise.getTime() + (i + 1) * dayLen), night:false });
+  for (let i = 0; i < 12; i++) hours.push({ ruler: chaldean[(idx + 12 + i) % 7], start: new Date(sunset.getTime() + i * nightLen), end: new Date(sunset.getTime() + (i + 1) * nightLen), night:true });
+  return { sunrise, sunset, nextSunrise, dayRuler: rulers[weekday], hours };
+}
+
+function wholeSignHouse(bodyLon, ascLon) {
+  return ((Math.floor(rev(bodyLon)/30) - Math.floor(rev(ascLon)/30) + 12) % 12) + 1;
+}
+
+function skyOfDay(dateStr) {
+  const { start, end } = dayBoundsUtc(dateStr);
+  const noon = new Date(start.getTime() + 12 * 3600000);
+  const ph = planetaryHours(dateStr, BRASILIA.lat, BRASILIA.lon);
+  const positions = {};
+  for (const name of ['Sol','Lua','Mercurio','Venus','Marte','Jupiter','Saturno']) {
+    positions[name] = { ...bodyPos(name, noon), velocity: velocity(name, noon) };
+  }
+  const aspects = aspectEvents(start, end);
+  const ingresses = ingressEvents(start, end);
+  const stations = stationEvents(start, end);
+  // Lua fora de curso: do último aspecto exato antes do próximo ingresso
+  // até o ingresso, se esse trecho tocar o dia.
+  let voidMoon = null;
+  const moonIngress = ingressEvents(start, new Date(end.getTime() + 3 * 86400000)).find(e => e.a === 'Lua');
+  if (moonIngress) {
+    const before = aspectEvents(new Date(moonIngress.time.getTime() - 3 * 86400000), moonIngress.time)
+      .filter(e => e.a === 'Lua' || e.b === 'Lua');
+    const last = before[before.length - 1];
+    if (last && last.time < moonIngress.time) {
+      voidMoon = { from: last.time, to: moonIngress.time, sign: moonIngress.sign };
+    }
+  }
+  return { dateStr, start, end, noon, ph, positions, aspects, ingresses, stations, voidMoon, phase: moonPhase(noon) };
+}
+
+function fichaText(sky) {
+  const lines = [];
+  const [y,m,d] = sky.dateStr.split('-');
+  lines.push(`Data: ${d}/${m}/${y}, referência Brasília (horários de Brasília).`);
+  const ph = sky.ph;
+  if (ph) lines.push(`Nascer do Sol ${fmtTime(ph.sunrise)}, pôr do Sol ${fmtTime(ph.sunset)}. Regente do dia: ${NAMES[ph.dayRuler]}.`);
+  lines.push(`Sol em ${fmtDeg(sky.positions.Sol.lon)} (cenário da estação).`);
+  const phase = sky.phase;
+  lines.push(`Lua em ${fmtDeg(sky.positions.Lua.lon)} ao meio-dia, ${phase.name.toLowerCase()}, ${Math.round(phase.illum*100)}% iluminada e ${phase.waxing ? 'crescendo' : 'minguando'}.`);
+  for (const name of ['Mercurio','Venus','Marte']) {
+    const p = sky.positions[name];
+    lines.push(`${NAMES[name]} em ${fmtDeg(p.lon)}${p.velocity < 0 ? ', retrógrado' : ''}.`);
+  }
+  // Júpiter e Saturno só entram se virarem notícia no dia.
+  const news = new Set();
+  for (const e of [...sky.aspects, ...sky.ingresses, ...sky.stations]) {
+    if (e.a === 'Jupiter' || e.b === 'Jupiter') news.add('Jupiter');
+    if (e.a === 'Saturno' || e.b === 'Saturno') news.add('Saturno');
+  }
+  for (const name of news) {
+    const p = sky.positions[name];
+    lines.push(`${NAMES[name]} em ${fmtDeg(p.lon)}${p.velocity < 0 ? ', retrógrado' : ''} (pano de fundo que hoje vira notícia).`);
+  }
+  if (sky.aspects.length) {
+    lines.push('Aspectos exatos do dia: ' + sky.aspects.map(e =>
+      `${fmtTime(e.time)} ${NAMES[e.a]} em ${e.name} com ${NAMES[e.b]}`).join('; ') + '.');
+  } else lines.push('Nenhum aspecto exato entre os protagonistas neste dia.');
+  for (const e of sky.ingresses) lines.push(`${NAMES[e.a]} entra em ${e.sign} às ${fmtTime(e.time)}.`);
+  for (const e of sky.stations) lines.push(`${NAMES[e.a]} estaciona às ${fmtTime(e.time)} e ${e.retrograde ? 'começa a retrogradar' : 'volta ao movimento direto'}.`);
+  if (sky.voidMoon && sky.voidMoon.to > sky.start && sky.voidMoon.from < sky.end) {
+    lines.push(`Lua fora de curso de ${fmtTime(sky.voidMoon.from)} até entrar em ${sky.voidMoon.sign} às ${fmtTime(sky.voidMoon.to)} (horários podem cair no dia vizinho).`);
+  }
+  if (ph) {
+    lines.push('Horas planetárias do dia: ' + ph.hours.filter(h => !h.night).map(h => `${fmtTime(h.start)} ${NAMES[h.ruler]}`).join(', ') + '.');
+    lines.push('Horas planetárias da noite: ' + ph.hours.filter(h => h.night).map(h => `${fmtTime(h.start)} ${NAMES[h.ruler]}`).join(', ') + '.');
+    for (const [label, t] of [['amanhecer', ph.sunrise], ['meio-dia', sky.noon], ['anoitecer', ph.sunset]]) {
+      const asc = ascendant(t, BRASILIA.lat, BRASILIA.lon);
+      const moon = bodyPos('Lua', t);
+      lines.push(`No ${label} (${fmtTime(t)}), nasce ${signOf(asc)} em Brasília e a Lua, em ${signOf(moon.lon)}, atravessa a casa ${wholeSignHouse(moon.lon, asc)} (casas por signo inteiro).`);
+    }
+  }
+  return lines.join('\n');
+}
+
+
+const hoje = brasiliaDateStr(new Date());
+const sky = skyOfDay(hoje);
+let leituraFinal = '';
+let horizonte = { lat: BRASILIA.lat, lon: BRASILIA.lon, nome: 'Brasília' };
+
+const dataFmt = new Intl.DateTimeFormat('pt-BR', { timeZone:'America/Sao_Paulo', weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date());
+document.getElementById('data').textContent = dataFmt.charAt(0).toUpperCase() + dataFmt.slice(1) + ' · referência Brasília';
+
+(function luaVisual(){
+  const p = sky.phase;
+  document.getElementById('luaLabel').innerHTML = '<b>' + p.name + '</b> em ' + signOf(sky.positions.Lua.lon) +
+    ' · ' + Math.round(p.illum * 100) + '% iluminada, ' + (p.waxing ? 'crescendo' : 'minguando');
+  const sombra = document.getElementById('luaSombra');
+  const desloc = (1 - p.illum) * 100;
+  sombra.style.transform = 'translateX(' + (p.waxing ? -desloc : desloc) + '%)';
+  sombra.style.opacity = p.illum > 0.97 ? '0' : '.88';
+})();
+
+document.getElementById('chips').innerHTML = PROTAGONISTS.map(name => {
+  const p = sky.positions[name];
+  return '<span class="chip"><b>' + NAMES[name] + '</b> em ' + signOf(p.lon) + (p.velocity < 0 ? ' retrógrado' : '') + '</span>';
+}).join('') + '<span class="chip"><b>Sol</b> em ' + signOf(sky.positions.Sol.lon) + '</span>';
+
+function proximaVirada(agora) {
+  const eventos = [];
+  for (const e of sky.aspects) eventos.push({ time:e.time, texto:NAMES[e.a] + ' em ' + e.name + ' com ' + NAMES[e.b] });
+  for (const e of sky.ingresses) eventos.push({ time:e.time, texto:NAMES[e.a] + ' entra em ' + e.sign });
+  for (const e of sky.stations) eventos.push({ time:e.time, texto:NAMES[e.a] + (e.retrograde ? ' começa a retrogradar' : ' volta ao movimento direto') });
+  eventos.sort((a,b) => a.time - b.time);
+  return eventos.find(e => e.time > agora) || null;
+}
+
+function mostraRelogio() {
+  const agora = new Date();
+  const asc = ascendant(agora, horizonte.lat, horizonte.lon);
+  const lua = bodyPos('Lua', agora);
+  const ph = planetaryHours(hoje, horizonte.lat, horizonte.lon);
+  const horaAtual = ph ? ph.hours.find(h => agora >= h.start && agora < h.end) : null;
+  const prox = proximaVirada(agora);
+  const itens = [
+    ['Agora', fmtTime(agora) + ' · ' + horizonte.nome],
+    ['Signo que nasce', signOf(asc)],
+    ['Lua agora', signOf(lua.lon) + ' · casa ' + wholeSignHouse(lua.lon, asc)],
+    ['Hora planetária', horaAtual ? NAMES[horaAtual.ruler] + ' até ' + fmtTime(horaAtual.end) : '—'],
+    ['Nascer do Sol', ph ? fmtTime(ph.sunrise) : '—'],
+    ['Pôr do Sol', ph ? fmtTime(ph.sunset) : '—'],
+    ['Próxima virada', prox ? fmtTime(prox.time) + ' · ' + prox.texto : 'o céu segue no mesmo ritmo até a meia-noite'],
+  ];
+  document.getElementById('relogio').innerHTML = itens.map(([k,v]) =>
+    '<div><span>' + k + '</span><b>' + v + '</b></div>').join('');
+}
+mostraRelogio();
+setInterval(mostraRelogio, 60000);
+
+(function viradas(){
+  const itens = [];
+  if (sky.ph) {
+    itens.push({ time:sky.ph.sunrise, texto:'Nasce o Sol em Brasília, hora de ' + NAMES[sky.ph.hours[0].ruler] });
+    itens.push({ time:sky.ph.sunset, texto:'Põe-se o Sol, começa a noite' });
+  }
+  for (const e of sky.aspects) itens.push({ time:e.time, texto:NAMES[e.a] + ' em ' + e.name + ' com ' + NAMES[e.b] });
+  for (const e of sky.ingresses) itens.push({ time:e.time, texto:NAMES[e.a] + ' entra em ' + e.sign });
+  for (const e of sky.stations) itens.push({ time:e.time, texto:NAMES[e.a] + (e.retrograde ? ' estaciona e começa a retrogradar' : ' estaciona e volta ao movimento direto') });
+  if (sky.voidMoon && sky.voidMoon.to > sky.start && sky.voidMoon.from < sky.end) {
+    itens.push({ time:sky.voidMoon.from, texto:'Lua fora de curso, até entrar em ' + sky.voidMoon.sign + ' às ' + fmtTime(sky.voidMoon.to) });
+  }
+  itens.sort((a,b) => a.time - b.time);
+  document.getElementById('viradas').innerHTML = itens.length
+    ? itens.map(e => '<li><time>' + fmtTime(e.time) + '</time>' + e.texto + '</li>').join('')
+    : '<li>Um dia sem viradas exatas: o céu segue no mesmo ritmo.</li>';
+})();
+
+function leituraLocal() {
+  const p = sky.phase, lua = sky.positions.Lua;
+  const partes = [];
+  partes.push('Hoje a Lua atravessa ' + signOf(lua.lon) + ', ' + p.name.toLowerCase() + ', ' +
+    Math.round(p.illum * 100) + '% iluminada e ' + (p.waxing ? 'crescendo' : 'minguando') +
+    '. É ela quem marca o humor do dia, enquanto Mercúrio em ' + signOf(sky.positions.Mercurio.lon) +
+    ' colore a conversa, Vênus em ' + signOf(sky.positions.Venus.lon) + ' o afeto e Marte em ' +
+    signOf(sky.positions.Marte.lon) + ' o desejo e o atrito, com o Sol em ' + signOf(sky.positions.Sol.lon) + ' como cenário.');
+  if (sky.aspects.length) {
+    partes.push('As viradas do dia têm hora: ' + sky.aspects.map(e =>
+      'às ' + fmtTime(e.time) + ', ' + NAMES[e.a] + ' em ' + e.name + ' com ' + NAMES[e.b]).join('; ') +
+      '. Perto desses horários, o clima muda de tom; vale respirar antes de responder no impulso.');
+  } else {
+    partes.push('Sem aspecto exato hoje, o céu segue num ritmo só. É dia de continuar o que já está em andamento, sem forçar virada.');
+  }
+  if (sky.ph) {
+    partes.push('O Sol nasce às ' + fmtTime(sky.ph.sunrise) + ' e se põe às ' + fmtTime(sky.ph.sunset) +
+      ' em Brasília, num dia regido por ' + NAMES[sky.ph.dayRuler] +
+      '. Cada hora planetária muda o regente do trecho: repare em qual horário as coisas fluem melhor para você.');
+  }
+  partes.push('Gesto do dia: escolha uma coisa pequena e faça no seu melhor horário, com calma. O céu de hoje não pede pressa, pede presença.');
+  return partes.join('\n\n');
+}
+
+(async function carregaLeitura(){
+  leituraFinal = leituraLocal();
+  try {
+    const r = await fetch('https://quizuai-reformulador.quizuai.workers.dev/astros');
+    const d = await r.json();
+    if (d && d.ok && d.leitura) leituraFinal = d.leitura;
+  } catch (e) {}
+  document.getElementById('leitura').textContent = leituraFinal;
+})();
+
+let falando = false;
+document.getElementById('ouvir').onclick = function(){
+  if (!('speechSynthesis' in window)) { alert('Este aparelho não tem leitura em voz.'); return; }
+  if (falando && speechSynthesis.speaking && !speechSynthesis.paused) {
+    speechSynthesis.pause(); this.textContent = 'Continuar'; return;
+  }
+  if (falando && speechSynthesis.paused) {
+    speechSynthesis.resume(); this.textContent = 'Pausar'; return;
+  }
+  speechSynthesis.cancel();
+  const fala = new SpeechSynthesisUtterance('Mensagem dos Astros. ' + leituraFinal);
+  fala.lang = 'pt-BR'; fala.rate = 0.95;
+  const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+  if (voz) fala.voice = voz;
+  fala.onend = fala.onerror = () => { falando = false; document.getElementById('ouvir').textContent = 'Ouvir'; };
+  falando = true; this.textContent = 'Pausar';
+  speechSynthesis.speak(fala);
+};
+
+document.getElementById('compartilhar').onclick = async function(){
+  const texto = 'Mensagem dos Astros de hoje no Quizuai:\n\n' + leituraFinal + '\n\nVeja o céu de hoje: https://quizuai.online/mensagem-dos-astros/';
+  try { await navigator.share({ title:'Mensagem dos Astros | Quizuai', text:texto }); }
+  catch (e) {
+    try { await navigator.clipboard.writeText(texto); alert('Mensagem copiada.'); } catch (_) {}
+  }
+};
+
+document.getElementById('localBtn').onclick = function(){
+  if (!navigator.geolocation) { alert('Este aparelho não oferece localização.'); return; }
+  this.textContent = 'Localizando…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    horizonte = { lat: pos.coords.latitude, lon: pos.coords.longitude, nome: 'seu horizonte' };
+    document.getElementById('localNota').textContent = 'Relógio ajustado para o seu horizonte. A localização ficou só no seu aparelho.';
+    this.textContent = 'Localização ativa';
+    mostraRelogio();
+  }, () => {
+    this.textContent = 'Usar minha localização';
+    alert('Não foi possível usar a localização. O relógio segue com referência de Brasília.');
+  }, { timeout: 10000 });
+};
+</script>
+</body>
+</html>

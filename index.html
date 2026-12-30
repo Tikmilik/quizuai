@@ -642,10 +642,10 @@ header{
       <p class="sub">Questionários, desenhos, oráculos e práticas guiadas inspirados em grandes autores. Responda no seu ritmo e receba uma leitura acolhedora, feita para refletir — sem pressa e sem rótulos definitivos.</p>
       <div class="cta">
         <a class="btn solid" href="#destaques">Começar pelos destaques</a>
-        <a class="btn ghost" href="#catalogo">Ver os 29 caminhos</a>
+        <a class="btn ghost" href="#catalogo">Ver os 30 caminhos</a>
       </div>
       <div class="nums">
-        <div><b>29</b><span>experiências</span></div>
+        <div><b>30</b><span>experiências</span></div>
         <div><b>5</b><span>caminhos</span></div>
         <div><b>1</b><span>leitura só sua</span></div>
       </div>
@@ -772,6 +772,7 @@ var ITEMS = [
  {cat:"desenhos", title:"Teste da Árvore", tags:"Árvore · Desenho · Leitura", desc:"Desenhe uma árvore e receba uma leitura embasada no Baumtest de Karl Koch.", go:"Desenhar", url:"https://quizuai.online/teste-da-arvore/"},
  {cat:"desenhos", title:"Pessoa na Chuva", tags:"Chuva · Desenho · Leitura", desc:"Desenhe uma pessoa na chuva e receba uma leitura reflexiva, técnica de M. Fay, de 1924.", go:"Desenhar", url:"https://quizuai.online/pessoa-na-chuva/"},
  {cat:"oraculos", title:"Tarô: Cruz Celta", tags:"Tarô · Cruz Celta · Dez cartas", desc:"Embaralhe, escolha dez cartas nos leques e receba a leitura da mesa, com o baralho original de 1909.", go:"Fazer a leitura", url:"https://quizuai.online/taro-cruz-celta/"},
+ {cat:"oraculos", title:"Mensagem dos Astros", tags:"Astros · Lua · Horas planetárias", desc:"A leitura diária do trânsito: Lua, Mercúrio, Vênus e Marte, fase da Lua e as viradas de cada horário.", go:"Ver o céu de hoje", url:"https://quizuai.online/mensagem-dos-astros/"},
  {cat:"oraculos", title:"Jogo de Búzios", tags:"Búzios · Dezesseis búzios · Odú", desc:"Faça sua pergunta, veja os búzios caírem sobre a mesa e receba a leitura da caída.", go:"Fazer o jogo", url:"https://quizuai.online/jogo-de-buzios/"},
  {cat:"praticas", title:"Afirmações do Eu Sou", tags:"Saint Germain · Eu Sou · Voz", desc:"Dez afirmações do Livro de Ouro de Saint Germain, lidas em voz diante da imagem.", go:"Ouvir", url:"https://quizuai.online/saint-germain/"},
  {cat:"praticas", title:"Ho'oponopono", tags:"Ho'oponopono · Perdão · Voz", desc:"A oração do Divino Criador e as quatro frases repetidas 12 vezes, lidas em voz.", go:"Ouvir", url:"https://quizuai.online/hooponopono/"},
@@ -827,7 +828,7 @@ function renderGrid(){
   }).join("");
   emptyEl.classList.toggle("show", list.length === 0);
   countEl.textContent = list.length === ITEMS.length
-    ? "29 caminhos"
+    ? "30 caminhos"
     : list.length + (list.length === 1 ? " caminho" : " caminhos");
 }
 
