@@ -641,10 +641,10 @@ header{
       <p class="sub">Questionários, desenhos, oráculos e práticas guiadas inspirados em grandes autores. Responda no seu ritmo e receba uma leitura acolhedora, feita para refletir — sem pressa e sem rótulos definitivos.</p>
       <div class="cta">
         <a class="btn solid" href="#destaques">Começar pelos destaques</a>
-        <a class="btn ghost" href="#catalogo">Ver os 27 caminhos</a>
+        <a class="btn ghost" href="#catalogo">Ver os 28 caminhos</a>
       </div>
       <div class="nums">
-        <div><b>27</b><span>experiências</span></div>
+        <div><b>28</b><span>experiências</span></div>
         <div><b>5</b><span>caminhos</span></div>
         <div><b>1</b><span>leitura só sua</span></div>
       </div>
@@ -775,7 +775,8 @@ var ITEMS = [
  {cat:"praticas", title:"Ho'oponopono", tags:"Ho'oponopono · Perdão · Voz", desc:"A oração do Divino Criador e as quatro frases repetidas 12 vezes, lidas em voz.", go:"Ouvir", url:"https://quizuai.online/hooponopono/"},
  {cat:"praticas", title:"Códigos de Grabovoi", tags:"Grabovoi · Códigos · Voz", desc:"Abundância, riqueza, prosperidade, abertura de caminhos, boa sorte e paz, lidos em voz.", go:"Ouvir", url:"https://quizuai.online/grabovoi/"},
  {cat:"laboratorios", title:"Laboratório de Wundt", tags:"Wundt · Laboratório · Joguinhos", desc:"Quatro joguinhos de reação, escolha, memória e atenção, no espírito de 1879.", go:"Jogar", url:"https://quizuai.online/laboratorio-de-wundt/"},
- {cat:"laboratorios", title:"Laboratório do Skinner", tags:"Skinner · Reforço · Joguinho", desc:"Apertar, às vezes ganhar, às vezes não. O que o reforço faz com você.", go:"Jogar", url:"https://quizuai.online/laboratorio-do-skinner/"}
+ {cat:"laboratorios", title:"Laboratório do Skinner", tags:"Skinner · Reforço · Joguinho", desc:"Apertar, às vezes ganhar, às vezes não. O que o reforço faz com você.", go:"Jogar", url:"https://quizuai.online/laboratorio-do-skinner/"},
+ {cat:"laboratorios", title:"Jogo das 15 pecinhas", tags:"Números · Deslizar · Brinquedo clássico", desc:"Deslize os quadradinhos e ponha os números em ordem, como no brinquedo real.", go:"Jogar", url:"https://quizuai.online/jogo-das-15-pecinhas/"}
 ];
 
 var state = { filter:"todos", q:"" };
@@ -823,7 +824,7 @@ function renderGrid(){
   }).join("");
   emptyEl.classList.toggle("show", list.length === 0);
   countEl.textContent = list.length === ITEMS.length
-    ? "27 caminhos"
+    ? "28 caminhos"
     : list.length + (list.length === 1 ? " caminho" : " caminhos");
 }
 

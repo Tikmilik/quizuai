@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jogo das 15 pecinhas | Quizuai</title>
+<meta name="description" content="O clássico jogo de deslizar os números para a ordem, nas cores do Quizuai. Cada quadradinho só desliza quando o buraco está encostado nele, como no brinquedo real.">
+<link rel="canonical" href="https://quizuai.online/jogo-das-15-pecinhas/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Jogo das 15 pecinhas","description":"O clássico jogo de deslizar os números para a ordem, nas cores do Quizuai.","url":"https://quizuai.online/jogo-das-15-pecinhas/","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Quizuai","url":"https://quizuai.online/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#270e1d;color:#f7ead0;font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:26px 16px 56px}
+.kicker{letter-spacing:.18em;text-transform:uppercase;color:#d9a441;font-size:15px;text-align:center;margin:0}
+h1{font-size:42px;margin:6px 0 4px;text-align:center;font-weight:600}
+.intro{text-align:center;margin:0 auto 18px;max-width:440px}
+.toy{position:relative;background:linear-gradient(160deg,#3b123f,#1d0820);border:2px solid #c9a227;border-radius:24px;padding:16px 16px 14px;box-shadow:0 6px 0 #12040f,inset 0 1px 0 rgba(255,226,150,.45)}
+.board{position:relative;width:100%;aspect-ratio:1;background:#17061b;border-radius:14px;box-shadow:inset 0 4px 10px rgba(0,0,0,.8);overflow:hidden;touch-action:none;overscroll-behavior:none}
+.hole,.tile{position:absolute;left:3px;top:3px;width:calc(25% - 6px);height:calc(25% - 6px);border-radius:14px;transition:transform .1s ease-out}
+.hole{background:#12040f;box-shadow:inset 0 4px 8px rgba(0,0,0,.9),inset 0 0 0 1px rgba(212,175,55,.18)}
+.tile{appearance:none;border:1px solid rgba(255,232,170,.5);padding:0;color:#fff8e7;font:700 clamp(30px,10vw,46px)/1 'Cormorant Garamond',Georgia,serif;display:flex;align-items:center;justify-content:center;background:linear-gradient(125deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.06) 34%,transparent 52%),linear-gradient(315deg,var(--sheen) 0%,transparent 48%),linear-gradient(150deg,var(--c1),var(--c2) 60%,var(--c3));box-shadow:0 5px 0 var(--edge),inset 0 1px 1px rgba(255,255,255,.65),inset 0 -4px 6px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;z-index:1}
+.tile.dark-text{color:#3a2140}
+.tile .num{pointer-events:none;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.tile.dark-text .num{text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.tile.correct:after{content:"";position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:#d4af37;box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}
+.tile.movable{cursor:grab}
+.tile.dragging{transition:none;cursor:grabbing;z-index:3}
+.tile:focus-visible,button:focus-visible{outline:3px solid #f2c15c;outline-offset:2px}
+.win{margin-top:12px;background:linear-gradient(150deg,#f3d67b,#c9a227);color:#2c0f2e;border-radius:11px;padding:10px 12px;text-align:center;font-weight:700;box-shadow:0 4px 0 #8a6d14}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:14px 4px 2px}
+.solution{color:#d4af37;font:700 13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.85;white-space:nowrap}
+.panel{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.stats{color:#f7ead0;font-size:19px;font-weight:600;text-align:right}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.buttons button,.share button{appearance:none;border:0;border-radius:999px;background:linear-gradient(150deg,#f3d67b,#c9a227);color:#2c0f2e;font:700 18px/1 'Cormorant Garamond',Georgia,serif;padding:11px 16px;cursor:pointer;box-shadow:0 4px 0 #8a6d14,inset 0 1px 0 rgba(255,255,255,.7);-webkit-tap-highlight-color:transparent}
+.buttons button:active,.share button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6d14}
+.buttons button:disabled{opacity:.4;cursor:default;transform:none}
+.hint{text-align:center;font-size:18px;opacity:.85;margin:14px 0 0}
+.share{text-align:center;margin-top:14px}
+.centro{text-align:center}
+small{opacity:.75}
+a{color:#d9a441}
+@media (max-width:380px){.toy{padding:12px}.solution{font-size:11px}.stats{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Laboratórios · Joguinho · Números</p>
+<h1>Jogo das 15 pecinhas</h1>
+<p class="intro">Deslize os quadradinhos e ponha os números em ordem, da esquerda para a direita e de cima para baixo, com o buraco na última casa. Cada número é um objeto preso ao tabuleiro: ele só muda de lugar quando o buraco está encostado nele, como no brinquedo real.</p>
+
+<div class="toy">
+  <div class="board" id="board" aria-label="Tabuleiro do jogo das 15 pecinhas"></div>
+  <div class="win" id="win" hidden>Pronto! Todos os números em ordem.</div>
+  <div class="bottom">
+    <div class="solution" aria-hidden="true">1&nbsp;&nbsp;2&nbsp;&nbsp;3&nbsp;&nbsp;4<br>5&nbsp;&nbsp;6&nbsp;&nbsp;7&nbsp;&nbsp;8<br>9&nbsp;10&nbsp;11&nbsp;12<br>13&nbsp;14&nbsp;15</div>
+    <div class="panel">
+      <div class="stats" id="stats"></div>
+      <div class="buttons">
+        <button type="button" id="undo">Desfazer</button>
+        <button type="button" id="shuffle">Novo jogo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="hint">Arraste o quadradinho encostado no buraco para dentro dele. Sua partida fica guardada neste navegador, para continuar de onde parou.</p>
+<div class="share" id="shareBox" hidden><button type="button" id="share">Compartilhar meu resultado</button></div>
+<p class="centro"><small><a href="/">Voltar ao Quizuai</a></small></p>
+</main>
+<script>
+(function(){
+  var solved=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+  var palette=[
+    ['#7a3b78','#55245e','#35143f','#220a29','rgba(255,190,230,.45)',0],
+    ['#8a5aa8','#5f3585','#3d205c','#28123d','rgba(210,170,255,.45)',0],
+    ['#f0d47a','#c9a227','#96700f','#6d4f08','rgba(255,246,190,.6)',1],
+    ['#e08a5f','#c96f4a','#8f4429','#5f2b18','rgba(255,205,170,.45)',0],
+    ['#e8bc55','#d9a441','#9c6d1d','#6d4a10','rgba(255,240,180,.55)',1],
+    ['#9b4d8f','#6d2b6f','#451845','#2c0d2e','rgba(255,180,240,.45)',0],
+    ['#a34a6d','#722f4d','#4a1c31','#30101f','rgba(255,190,210,.45)',0],
+    ['#f5e0a0','#e3c565','#a8842f','#755a18','rgba(255,250,210,.65)',1],
+    ['#6d4396','#43245e','#2a153d','#1a0c28','rgba(200,170,255,.45)',0],
+    ['#d08a68','#b87355','#7c4630','#522b1c','rgba(255,215,185,.45)',0],
+    ['#fff3d6','#f3e5c3','#cbb27f','#97804f','rgba(255,255,255,.7)',1],
+    ['#b06a9e','#8a4b7c','#5a2c50','#3a1a33','rgba(255,200,245,.45)',0],
+    ['#5e2a66','#3b123f','#200820','#12040f','rgba(212,175,55,.4)',0],
+    ['#d9a441','#b97f26','#7d5312','#543608','rgba(255,230,160,.55)',1],
+    ['#e0a37e','#d08a6a','#96604a','#633d2c','rgba(255,225,200,.5)',1]
+  ];
+  var boardEl=document.getElementById('board');
+  var statsEl=document.getElementById('stats');
+  var winEl=document.getElementById('win');
+  var undoBtn=document.getElementById('undo');
+  var shuffleBtn=document.getElementById('shuffle');
+  var shareBox=document.getElementById('shareBox');
+  var shareBtn=document.getElementById('share');
+  var KEY='quizuai-15-pecinhas';
+  var audioCtx=null,noiseBuf=null,drag=null;
+
+  function neighbors(index){
+    var r=Math.floor(index/4),c=index%4,out=[];
+    if(r>0)out.push(index-4);
+    if(r<3)out.push(index+4);
+    if(c>0)out.push(index-1);
+    if(c<3)out.push(index+1);
+    return out;
+  }
+  function shuffled(){
+    var board,empty,prev,i,options,next,outOfPlace;
+    do{
+      board=solved.slice();empty=15;prev=-1;
+      for(i=0;i<110;i++){
+        options=neighbors(empty).filter(function(n){return n!==prev;});
+        next=options[Math.floor(Math.random()*options.length)];
+        board[empty]=board[next];board[next]=0;prev=empty;empty=next;
+      }
+      outOfPlace=board.filter(function(v,idx){return v!==0&&v!==idx+1;}).length;
+    }while(outOfPlace<10);
+    return board;
+  }
+  function fresh(){return{board:shuffled(),moves:0,history:[]};}
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY));
+      if(s&&Array.isArray(s.board)&&s.board.length===16&&s.board.slice().sort(function(a,b){return a-b;}).join()===solved.slice().sort(function(a,b){return a-b;}).join()){
+        return{board:s.board.slice(),moves:Number(s.moves)||0,history:Array.isArray(s.history)?s.history.slice(-200):[]};
+      }
+    }catch(e){}
+    return fresh();
+  }
+  var state=load();
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    render();
+  }
+
+  var hole=document.createElement('div');
+  hole.className='hole';
+  boardEl.appendChild(hole);
+  var tileEls={};
+  for(var v=1;v<=15;v++){
+    (function(value){
+      var p=palette[value-1];
+      var b=document.createElement('button');
+      b.type='button';b.className='tile'+(p[5]?' dark-text':'');
+      b.style.setProperty('--c1',p[0]);
+      b.style.setProperty('--c2',p[1]);
+      b.style.setProperty('--c3',p[2]);
+      b.style.setProperty('--edge',p[3]);
+      b.style.setProperty('--sheen',p[4]);
+      b.setAttribute('aria-label','Quadradinho '+value);
+      var num=document.createElement('span');
+      num.className='num';num.textContent=value;
+      b.appendChild(num);
+      b.addEventListener('click',function(e){
+        if(e.detail===0)slideOne(state.board.indexOf(value));
+      });
+      b.addEventListener('pointerdown',function(e){
+        if(drag||isWon()||e.button>0)return;
+        var index=state.board.indexOf(value);
+        if(!isAdjacent(index))return;
+        e.preventDefault();
+        var empty=state.board.indexOf(0),cell=boardEl.clientWidth/4;
+        drag={id:e.pointerId,el:b,value:value,cell:cell,sx:e.clientX,sy:e.clientY,
+              col:index%4,row:Math.floor(index/4),
+              dirX:(empty%4)-(index%4),dirY:Math.floor(empty/4)-Math.floor(index/4),
+              progress:0,moved:false};
+        try{b.setPointerCapture(e.pointerId);}catch(err){}
+        b.classList.add('dragging');
+      });
+      b.addEventListener('pointermove',function(e){
+        if(!drag||drag.el!==b||drag.id!==e.pointerId)return;
+        e.preventDefault();
+        var raw=(e.clientX-drag.sx)*drag.dirX+(e.clientY-drag.sy)*drag.dirY;
+        if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>6)drag.moved=true;
+        drag.progress=Math.max(0,Math.min(drag.cell,raw));
+        var x=drag.col*drag.cell+drag.dirX*drag.progress;
+        var y=drag.row*drag.cell+drag.dirY*drag.progress;
+        b.style.transform='translate3d('+x+'px,'+y+'px,0)';
+      });
+      function endDrag(e){
+        if(!drag||drag.el!==b||drag.id!==e.pointerId)return;
+        var progress=drag.progress,cell=drag.cell,moved=drag.moved;
+        drag=null;
+        b.classList.remove('dragging');
+        if(!moved){slideOne(state.board.indexOf(value));return;}
+        if(progress>cell/2){slideOne(state.board.indexOf(value));return;}
+        render();
+      }
+      b.addEventListener('pointerup',endDrag);
+      b.addEventListener('pointercancel',endDrag);
+      b.addEventListener('lostpointercapture',endDrag);
+      tileEls[value]=b;
+      boardEl.appendChild(b);
+    })(v);
+  }
+
+  function isWon(){return state.board.every(function(v,i){return v===solved[i];});}
+  function isAdjacent(index){
+    return neighbors(state.board.indexOf(0)).indexOf(index)>=0;
+  }
+  function place(el,index){
+    var c=index%4,r=Math.floor(index/4);
+    el.style.transform='translate3d(calc('+c+' * (100% + 6px)),calc('+r+' * (100% + 6px)),0)';
+  }
+  function render(){
+    var empty=state.board.indexOf(0),correct=0,won=isWon();
+    place(hole,empty);
+    state.board.forEach(function(value,index){
+      if(value===0)return;
+      var el=tileEls[value];
+      place(el,index);
+      if(value===index+1)correct++;
+      el.classList.toggle('correct',value===index+1);
+      el.classList.toggle('movable',!won&&isAdjacent(index));
+    });
+    statsEl.textContent='Movimentos: '+state.moves+' · No lugar: '+correct+' de 15';
+    winEl.hidden=!won;
+    shareBox.hidden=!won;
+    undoBtn.disabled=state.history.length===0;
+  }
+  function woodTap(){
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      if(!noiseBuf){
+        noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.2,audioCtx.sampleRate);
+        var data=noiseBuf.getChannelData(0),last=0;
+        for(var i=0;i<data.length;i++){
+          var white=Math.random()*2-1;
+          last=(last+0.25*white)/1.25;
+          data[i]=last*3;
+        }
+      }
+      var t=audioCtx.currentTime;
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type='sine';
+      osc.frequency.setValueAtTime(210,t);
+      osc.frequency.exponentialRampToValueAtTime(120,t+.07);
+      gain.gain.setValueAtTime(.07,t);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.08);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);osc.stop(t+.1);
+      var src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+      var filter=audioCtx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1400;filter.Q.value=1;
+      var ng=audioCtx.createGain();
+      ng.gain.setValueAtTime(.035,t);
+      ng.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      src.connect(filter).connect(ng).connect(audioCtx.destination);
+      src.start(t,Math.random()*.1);src.stop(t+.05);
+    }catch(e){}
+  }
+  function slideOne(index){
+    if(index<0||isWon()||!isAdjacent(index))return;
+    var empty=state.board.indexOf(0),value=state.board[index];
+    state.history.push({board:state.board.slice(),moves:state.moves});
+    if(state.history.length>200)state.history.shift();
+    state.board[empty]=value;
+    state.board[index]=0;
+    state.moves+=1;
+    save();
+    woodTap();
+  }
+  undoBtn.addEventListener('click',function(){
+    var prev=state.history.pop();
+    if(!prev)return;
+    state.board=prev.board.slice();
+    state.moves=prev.moves;
+    save();
+    woodTap();
+  });
+  shuffleBtn.addEventListener('click',function(){
+    if(state.moves>0&&!isWon()&&!window.confirm('Começar um novo jogo e deixar esta partida?'))return;
+    state=fresh();
+    save();
+    woodTap();
+  });
+  shareBtn.addEventListener('click',function(){
+    var text='Pus os números em ordem no Jogo das 15 pecinhas do Quizuai, em '+state.moves+' movimentos. Jogue também: https://quizuai.online/jogo-das-15-pecinhas/';
+    if(navigator.share){
+      navigator.share({title:'Jogo das 15 pecinhas | Quizuai',text:text}).catch(function(){});
+    }else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        shareBtn.textContent='Resultado copiado';
+        setTimeout(function(){shareBtn.textContent='Compartilhar meu resultado';},2200);
+      }).catch(function(){});
+    }
+  });
+  save();
+})();
+</script>
+</body>
+</html>
