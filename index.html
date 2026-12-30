@@ -622,6 +622,7 @@ header{
       <button type="button" data-filter="desenhos">Desenhos</button>
       <button type="button" data-filter="oraculos">Oráculos</button>
       <button type="button" data-filter="praticas">Práticas guiadas</button>
+      <button type="button" data-filter="jogos">Jogos</button>
       <button type="button" data-filter="laboratorios">Laboratórios</button>
     </nav>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">
@@ -746,7 +747,8 @@ var CATS = {
   desenhos:{label:"Desenhos", color:"#8fce7e", glyph:"❦", hint:"Desenhar e receber a leitura"},
   oraculos:{label:"Oráculos", color:"#f2c15c", glyph:"✶", hint:"Perguntar e escutar a mesa"},
   praticas:{label:"Práticas guiadas", color:"#cf7350", glyph:"☼", hint:"Ouvir e respirar junto"},
-  laboratorios:{label:"Laboratórios", color:"#d98bb0", glyph:"◐", hint:"Jogar e se observar"}
+  jogos:{label:"Jogos", color:"#7ec8d8", glyph:"♟", hint:"Jogar e relaxar"},
+  laboratorios:{label:"Laboratórios", color:"#d98bb0", glyph:"◐", hint:"Experimentar e se observar"}
 };
 var ITEMS = [
  {cat:"questionarios", title:"Seu Dosha Ayurvédico", tags:"Ayurveda · Vata, Pitta e Kapha", desc:"Descubra suas tendências físicas e mentais segundo os três princípios da tradição ayurvédica.", go:"Fazer o teste", url:"https://quizuai.online/dosha-ayurvedico/"},
@@ -776,8 +778,8 @@ var ITEMS = [
  {cat:"praticas", title:"Códigos de Grabovoi", tags:"Grabovoi · Códigos · Voz", desc:"Abundância, riqueza, prosperidade, abertura de caminhos, boa sorte e paz, lidos em voz.", go:"Ouvir", url:"https://quizuai.online/grabovoi/"},
  {cat:"laboratorios", title:"Laboratório de Wundt", tags:"Wundt · Laboratório · Joguinhos", desc:"Quatro joguinhos de reação, escolha, memória e atenção, no espírito de 1879.", go:"Jogar", url:"https://quizuai.online/laboratorio-de-wundt/"},
  {cat:"laboratorios", title:"Laboratório do Skinner", tags:"Skinner · Reforço · Joguinho", desc:"Apertar, às vezes ganhar, às vezes não. O que o reforço faz com você.", go:"Jogar", url:"https://quizuai.online/laboratorio-do-skinner/"},
- {cat:"laboratorios", title:"Jogo das 15 pecinhas", tags:"Números · Deslizar · Brinquedo clássico", desc:"Deslize os quadradinhos e ponha os números em ordem, como no brinquedo real.", go:"Jogar", url:"https://quizuai.online/jogo-das-15-pecinhas/"},
-  {cat:"laboratorios", title:"Squishy Gel", tags:"Gelecas · Fusão · Pingos alegres", desc:"Funda gelecas moles de números iguais, mexa na pilha e relaxe.", go:"Jogar", url:"https://quizuai.online/jogo-de-geleca-serio/"}
+ {cat:"jogos", title:"Jogo das 15 pecinhas", tags:"Números · Deslizar · Brinquedo clássico", desc:"Deslize os quadradinhos e ponha os números em ordem, como no brinquedo real.", go:"Jogar", url:"https://quizuai.online/jogo-das-15-pecinhas/"},
+  {cat:"jogos", title:"Squishy Gel", tags:"Gelecas · Fusão · Pingos alegres", desc:"Funda gelecas moles de números iguais, mexa na pilha e relaxe.", go:"Jogar", url:"https://quizuai.online/jogo-de-geleca-serio/"}
 ];
 
 var state = { filter:"todos", q:"" };
@@ -881,6 +883,7 @@ var SOUNDS = {
   desenhos:     {freq:783.99, type:"sine",     dur:.20},
   oraculos:     {freq:987.77, type:"sine",     dur:.34, bell:true},
   praticas:     {freq:392.00, type:"sine",     dur:.30},
+  jogos:        {freq:880.00, type:"triangle", dur:.12},
   laboratorios: {freq:1046.50,type:"triangle", dur:.09},
   comecar:      {freq:587.33, type:"triangle", dur:.18, fifth:true},
   ver:          {freq:493.88, type:"triangle", dur:.15},
