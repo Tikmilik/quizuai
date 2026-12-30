@@ -1,344 +1,947 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
 <title>Quizuai: Questionários de autoconhecimento</title>
-<meta name="description" content="Questionários para explorar sua personalidade, suas ideias, seus padrões e sua maneira de estar no mundo. Conheça o Quizuai.">
-<meta property="og:title" content="Quizuai — Questionários de autoconhecimento">
-<meta property="og:description" content="Questionários para explorar sua personalidade, suas ideias, seus padrões e sua maneira de estar no mundo.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://quizuai.online/">
-<link rel="canonical" href="https://quizuai.online/">
-<meta name="robots" content="index,follow">
-<meta name="theme-color" content="#f5eddb">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❋</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5eddb;--paper:#fbf6e9;--ink:#1e3028;--muted:#6c6a58;--gold:#b58a43;--line:#dfc99e;--green:#20382d}
+:root{
+  --bg:#270e1d; --bg2:#331426; --card:#3d1a2e; --card2:#4a2138;
+  --cream:#f7eedb; --cream2:#e8dcc3; --muted:#dcbcc9; --faint:#bd93a6;
+  --mustard:#e0a83c; --mustard2:#f2c15c; --terra:#cf7350; --lilac:#c95d85;
+  --line:rgba(247,238,219,.14); --line2:rgba(247,238,219,.24);
+  --radius:20px;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6;font-size:17px}
-main,footer{width:min(1120px,100% - 40px);margin:0 auto}
-.hero{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:30px;padding:64px 0 42px}
-.brand{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
-h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.02;font-weight:400;margin:0 0 18px;letter-spacing:-.04em}
-h1 em{color:#8d6a36}
-.lead{font-size:1.18rem;color:var(--muted);max-width:620px}
-.hero-art{width:100%;max-height:320px;object-fit:cover;border-radius:48% 48% 12px 12px;filter:saturate(.8)}
-.hero-link{display:inline-block;color:var(--green);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:4px;margin-top:8px}
-.section-heading{display:flex;align-items:center;gap:18px;margin:18px 0 24px}
-.section-heading:before,.section-heading:after{content:"";height:1px;background:var(--gold);flex:1}
-h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:400;text-align:center;margin:0;white-space:nowrap}
-.quizzes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.quiz{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #5d48200d;transition:transform .2s,box-shadow .2s}
-.quiz:hover{transform:translateY(-3px);box-shadow:0 10px 24px #5d482018}
-.quiz-art{display:block;width:100%;aspect-ratio:2.25/1;object-fit:cover;background:#e9dcc0}
-.quiz-body{padding:18px 20px 20px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
-.kicker{font:600 .72rem/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8c7144;margin:0 0 7px}
-h3{font-size:1.42rem;line-height:1.2;font-weight:400;margin:0 0 10px}
-.quiz p{color:var(--muted);font-size:.98rem;margin:0 0 18px}
-.btn{display:inline-block;margin-top:auto;background:var(--green);color:#fff4dc;text-decoration:none;border-radius:999px;padding:10px 20px;font:600 .88rem system-ui,sans-serif;transition:background .2s}
-.btn:hover,.btn:focus-visible{background:#8c6735;outline:2px solid var(--gold);outline-offset:3px}
-.about-note{margin:48px 0 0;padding:30px 34px;background:var(--green);color:#f8edcf;border:1px solid var(--gold);border-radius:18px;text-align:center}
-.about-note h2{white-space:normal;color:#e5c783;margin-bottom:12px}
-.about-note p{max-width:800px;margin:0 auto 12px;font-size:1.12rem;font-style:italic}
-.about-note .note{font: .86rem/1.6 system-ui,sans-serif;color:#d9d0b8;font-style:normal}
-footer{margin-top:38px;padding:22px 0 38px;border-top:1px solid var(--line);color:var(--muted);font: .82rem system-ui,sans-serif;text-align:center}
-@media(max-width:800px){.quizzes{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .8fr;gap:18px}}
-@media(max-width:580px){main,footer{width:min(100% - 28px,460px)}.hero{grid-template-columns:1fr;padding:42px 0 28px;gap:18px}.hero-art{max-height:190px;object-position:center 45%}.quizzes{grid-template-columns:1fr;gap:16px}.quiz-art{aspect-ratio:2.5/1}.quiz-body{padding:16px 18px 18px}.section-heading{gap:10px}h2{font-size:1.65rem}.about-note{padding:24px 20px;margin-top:34px}}
+body{
+  margin:0; color:var(--cream); font-family:"Manrope",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 620px at 85% -10%, rgba(201,93,133,.20), transparent 60%),
+    radial-gradient(900px 560px at -10% 22%, rgba(207,115,80,.13), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(224,168,60,.10), transparent 60%),
+    linear-gradient(180deg,#2e1122 0%, var(--bg) 34%, #1e0a16 100%);
+  background-attachment:fixed;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  -webkit-font-smoothing:antialiased;
+}
+/* papel de parede leve: estrelinhas em código, sem imagem */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(247,238,219,.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 118px 86px, rgba(242,193,92,.8) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 196px 22px, rgba(220,188,201,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64px 150px, rgba(247,238,219,.55) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 236px 132px, rgba(247,238,219,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 158px 196px, rgba(242,193,92,.55) 50%, transparent 51%);
+  background-size:268px 224px;
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(20,5,13,.5) 100%);
+}
+.wrap{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 20px}
+a{color:inherit}
+button{font:inherit; cursor:pointer; min-height:40px}
+:focus-visible{outline:2px solid var(--mustard2); outline-offset:3px; border-radius:6px}
+
+/* ---------- topo ---------- */
+header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(39,14,29,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.bar{display:flex; align-items:center; gap:18px; padding-top:12px; padding-bottom:12px}
+.logo{display:flex; align-items:center; gap:11px; text-decoration:none; min-height:44px}
+.logo .mark{
+  width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center;
+  background:linear-gradient(145deg,#55253f,#341426); border:1px solid var(--line2);
+  font-family:"Cormorant Garamond",serif; font-size:26px; font-weight:700; color:var(--mustard2); line-height:1;
+}
+.logo .name{font-family:"Cormorant Garamond",serif; font-size:31px; font-weight:700; letter-spacing:.01em; line-height:1}
+.logo .name em{font-style:normal; color:var(--mustard2)}
+.chip{
+  font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:#2a1703; background:var(--mustard); border-radius:999px; padding:5px 10px; white-space:nowrap;
+}
+nav.main{margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end}
+nav.main button{
+  background:none; border:0; color:var(--cream2); font-weight:600; font-size:14.5px;
+  padding:10px 13px; border-radius:999px;
+}
+nav.main button:hover{background:rgba(247,238,219,.09); color:var(--cream)}
+.menu-btn{
+  display:none; margin-left:auto; align-items:center; gap:9px;
+  background:rgba(247,238,219,.08); border:1px solid var(--line2); color:var(--cream);
+  font-weight:700; font-size:15px; padding:10px 16px; border-radius:999px;
+}
+.menu-panel{display:none; padding:6px 20px 18px}
+.menu-panel.open{display:block}
+.menu-panel button{
+  display:flex; width:100%; align-items:center; justify-content:space-between; text-align:left;
+  background:rgba(247,238,219,.05); border:1px solid var(--line); color:var(--cream);
+  font-weight:700; font-size:16px; padding:14px 16px; border-radius:14px; margin-top:8px; min-height:52px;
+}
+.menu-panel button span{color:var(--mustard2); font-size:13px; font-weight:800}
+
+/* ---------- hero ---------- */
+.hero{display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center; padding:64px 0 46px}
+.hero .kicker{color:var(--mustard2); font-weight:800; font-size:13px; letter-spacing:.16em; text-transform:uppercase; margin:0 0 16px}
+.hero h1{
+  font-family:"Cormorant Garamond",serif; font-weight:600; margin:0;
+  font-size:clamp(46px,6.4vw,76px); line-height:1.02; letter-spacing:-.01em;
+}
+.hero h1 i{color:var(--mustard2)}
+.hero .sub{color:var(--muted); font-size:clamp(16.5px,2vw,19px); line-height:1.65; margin:22px 0 0; max-width:34em}
+.hero .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:32px}
+.btn{
+  display:inline-flex; align-items:center; gap:9px; text-decoration:none; border-radius:999px;
+  font-weight:800; font-size:15.5px; padding:14px 24px; min-height:50px; border:1px solid transparent;
+  transition:transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn.solid{background:var(--mustard); color:#2a1703}
+.btn.solid:hover{background:var(--mustard2)}
+.btn.ghost{background:rgba(247,238,219,.06); border-color:var(--line2); color:var(--cream)}
+.btn.ghost:hover{background:rgba(247,238,219,.12)}
+
+/* ---------- relevo e brilho 3d, discreto, só em código ---------- */
+.btn,.pill,.path,.menu-btn,.menu-panel button{
+  position:relative; overflow:hidden;
+  transition:transform .16s ease, box-shadow .16s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.btn::after,.pill::after,.path::after,.menu-btn::after,.menu-panel button::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:52%;
+  border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.03));
+}
+.btn.solid{
+  background:linear-gradient(180deg,#f6cd6b 0%, var(--mustard) 55%, #cb9022 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(122,79,8,.35),
+    0 5px 0 #8f5f10, 0 16px 28px rgba(14,3,9,.42);
+}
+.btn.solid:hover{
+  background:linear-gradient(180deg,#fad67f 0%, var(--mustard2) 55%, #d69c2a 100%);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(122,79,8,.32),
+    0 6px 0 #8f5f10, 0 19px 32px rgba(14,3,9,.45);
+}
+.btn.ghost{
+  background:linear-gradient(180deg, rgba(247,238,219,.16), rgba(247,238,219,.05) 60%, rgba(247,238,219,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 3px rgba(0,0,0,.25),
+    0 5px 0 rgba(18,4,11,.55), 0 14px 26px rgba(14,3,9,.38);
+}
+.btn.ghost:hover{
+  background:linear-gradient(180deg, rgba(247,238,219,.22), rgba(247,238,219,.08) 60%, rgba(247,238,219,.03));
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 3px rgba(0,0,0,.25),
+    0 6px 0 rgba(18,4,11,.55), 0 17px 30px rgba(14,3,9,.42);
+}
+.btn:active{transform:translateY(3px) scale(.995)}
+.btn.solid:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 2px rgba(122,79,8,.35),
+  0 2px 0 #8f5f10, 0 8px 16px rgba(14,3,9,.4)}
+.btn.ghost:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 2px rgba(0,0,0,.25),
+  0 2px 0 rgba(18,4,11,.55), 0 8px 16px rgba(14,3,9,.38)}
+
+.pill{
+  background:linear-gradient(180deg, rgba(247,238,219,.13), rgba(247,238,219,.04) 60%, rgba(247,238,219,.015));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -2px 3px rgba(0,0,0,.22),
+    0 3px 0 rgba(18,4,11,.5), 0 9px 18px rgba(14,3,9,.32);
+}
+.pill:hover{
+  background:linear-gradient(180deg, rgba(247,238,219,.19), rgba(247,238,219,.07) 60%, rgba(247,238,219,.02));
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 3px rgba(0,0,0,.22),
+    0 4px 0 rgba(18,4,11,.5), 0 12px 22px rgba(14,3,9,.36);
+}
+.pill:active{transform:translateY(2px)}
+.pill[aria-pressed="true"]{
+  background:linear-gradient(180deg,#f6cd6b 0%, var(--mustard) 55%, #cb9022 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(122,79,8,.35),
+    0 3px 0 #8f5f10, 0 11px 22px rgba(14,3,9,.4);
+}
+
+.path{
+  background:linear-gradient(180deg, rgba(247,238,219,.11), rgba(247,238,219,.035) 60%, rgba(247,238,219,.012));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 3px rgba(0,0,0,.22),
+    0 4px 0 rgba(18,4,11,.48), 0 12px 24px rgba(14,3,9,.3);
+}
+.path:hover{
+  background:linear-gradient(180deg, rgba(247,238,219,.16), rgba(247,238,219,.06) 60%, rgba(247,238,219,.02));
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -2px 3px rgba(0,0,0,.22),
+    0 5px 0 rgba(18,4,11,.48), 0 15px 28px rgba(14,3,9,.34);
+}
+.path:active{transform:translateY(2px)}
+
+.menu-btn,.menu-panel button{
+  background:linear-gradient(180deg, rgba(247,238,219,.15), rgba(247,238,219,.05) 60%, rgba(247,238,219,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), inset 0 -2px 3px rgba(0,0,0,.24),
+    0 4px 0 rgba(18,4,11,.52), 0 12px 24px rgba(14,3,9,.34);
+}
+.menu-btn:active,.menu-panel button:active{transform:translateY(2px)}
+
+.chip{
+  background:linear-gradient(180deg,#f6cd6b, var(--mustard) 60%, #cb9022);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 2px 0 #8f5f10, 0 6px 14px rgba(14,3,9,.35);
+}
+.logo .mark{
+  background:linear-gradient(160deg,#6b304e,#3d1a2e 60%,#2e1122);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 3px rgba(0,0,0,.35),
+    0 3px 0 rgba(18,4,11,.55), 0 10px 20px rgba(14,3,9,.4);
+}
+.hero .nums{display:flex; gap:34px; flex-wrap:wrap; margin-top:40px; padding-top:26px; border-top:1px solid var(--line)}
+.hero .nums div b{font-family:"Cormorant Garamond",serif; font-size:34px; font-weight:700; display:block; line-height:1; color:var(--cream)}
+.hero .nums div span{color:var(--faint); font-size:13px; font-weight:600}
+
+.paths{
+  position:relative; border:1px solid var(--line2); border-radius:26px; padding:28px 26px 20px;
+  background:linear-gradient(165deg, rgba(92,38,64,.72), rgba(52,20,38,.86));
+  box-shadow:0 30px 60px rgba(16,3,10,.45); overflow:hidden;
+}
+.paths .rings{position:absolute; right:-110px; top:-110px; width:300px; height:300px; opacity:.5; pointer-events:none}
+.paths h2{font-family:"Cormorant Garamond",serif; font-size:29px; font-weight:600; margin:0 0 4px; position:relative}
+.paths p{color:var(--muted); font-size:14.5px; line-height:1.55; margin:0 0 14px; position:relative}
+.path{
+  position:relative; display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+  background:rgba(247,238,219,.045); border:1px solid var(--line); border-radius:16px;
+  padding:13px 16px; margin-top:9px; color:var(--cream); min-height:60px;
+  transition:background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.path:hover{background:rgba(247,238,219,.1); border-color:var(--line2); transform:translateX(3px)}
+.path .dot{width:11px; height:11px; border-radius:50%; flex:none}
+.path b{font-size:16px; display:block}
+.path small{color:var(--faint); font-size:13px; font-weight:600}
+.path .n{margin-left:auto; color:var(--mustard2); font-weight:800; font-size:14px; white-space:nowrap}
+
+/* ---------- destaques ---------- */
+section{padding:26px 0; scroll-margin-top:84px}
+.sec-head{display:flex; align-items:end; gap:20px; flex-wrap:wrap; margin-bottom:22px}
+.sec-head h2{font-family:"Cormorant Garamond",serif; font-size:clamp(32px,4.4vw,44px); font-weight:600; margin:0; line-height:1.05}
+.sec-head p{color:var(--muted); margin:0; font-size:15.5px; line-height:1.55; max-width:38em}
+.featured{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.feat{
+  position:relative; overflow:hidden; border-radius:24px; border:1px solid var(--line2);
+  padding:26px 24px 24px; min-height:262px; display:flex; flex-direction:column;
+  text-decoration:none; isolation:isolate;
+  transition:transform .2s ease, border-color .2s ease;
+}
+.feat:hover{transform:translateY(-4px); border-color:rgba(242,193,92,.55)}
+.feat .art{position:absolute; inset:0; z-index:-1}
+.feat.taro .art{background:radial-gradient(340px 240px at 82% 8%, rgba(242,193,92,.5), transparent 62%), linear-gradient(155deg,#5f2a46,#2a1020 72%)}
+.feat.arvore .art{background:radial-gradient(320px 240px at 15% 0%, rgba(120,190,110,.38), transparent 62%), linear-gradient(155deg,#42263a,#200c1a 72%)}
+.feat.tracos .art{background:radial-gradient(320px 240px at 85% 100%, rgba(207,115,80,.45), transparent 62%), linear-gradient(155deg,#552641,#260e1e 72%)}
+.feat .glyph{font-family:"Cormorant Garamond",serif; font-size:52px; line-height:1; color:rgba(247,238,219,.9)}
+.feat .tag{margin-top:auto; color:var(--mustard2); font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase}
+.feat h3{font-family:"Cormorant Garamond",serif; font-size:31px; font-weight:600; margin:7px 0 8px; line-height:1.08}
+.feat p{color:var(--cream2); font-size:14.5px; line-height:1.6; margin:0}
+.feat .go{margin-top:16px; font-weight:800; font-size:14.5px; color:var(--cream)}
+.feat .go span{color:var(--mustard2)}
+
+/* ---------- catálogo ---------- */
+.tools{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:16px}
+.search{position:relative; flex:1 1 260px; max-width:420px}
+.search input{
+  width:100%; min-height:50px; border-radius:999px; border:1px solid var(--line2);
+  background:rgba(247,238,219,.06); color:var(--cream); font:inherit; font-size:15.5px;
+  padding:12px 20px 12px 46px;
+}
+.search input::placeholder{color:var(--faint)}
+.search svg{position:absolute; left:17px; top:50%; transform:translateY(-50%); color:var(--faint)}
+.count{color:var(--faint); font-weight:700; font-size:14px; margin-left:auto}
+.pills{display:flex; gap:9px; flex-wrap:wrap; margin-bottom:24px}
+.pill{
+  border:1px solid var(--line2); background:rgba(247,238,219,.05); color:var(--cream2);
+  font-weight:700; font-size:14.5px; padding:11px 18px; border-radius:999px; min-height:44px;
+  display:inline-flex; align-items:center; gap:8px; transition:background .18s ease,color .18s ease;
+}
+.pill .c{font-size:12px; font-weight:800; opacity:.75}
+.pill:hover{background:rgba(247,238,219,.12); color:var(--cream)}
+.pill[aria-pressed="true"]{background:var(--mustard); border-color:var(--mustard); color:#2a1703}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.card{
+  display:flex; flex-direction:column; text-decoration:none; border-radius:var(--radius);
+  background:linear-gradient(170deg, var(--card2), var(--card) 55%);
+  border:1px solid var(--line); padding:22px 22px 20px; min-height:224px;
+  transition:transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.card:hover{transform:translateY(-4px); border-color:rgba(242,193,92,.5)}
+.card .top{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.card .badge{
+  font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+  padding:6px 11px; border-radius:999px; border:1px solid var(--line2); color:var(--cream2);
+  display:inline-flex; align-items:center; gap:7px;
+}
+.card .badge i{width:8px; height:8px; border-radius:50%; background:var(--acc); flex:none}
+.card .glyph{margin-left:auto; font-family:"Cormorant Garamond",serif; font-size:30px; line-height:1; color:var(--acc); opacity:.95}
+.card h3{font-family:"Cormorant Garamond",serif; font-size:27px; font-weight:600; line-height:1.1; margin:0 0 9px}
+.card p{color:var(--muted); font-size:14.5px; line-height:1.62; margin:0}
+.card .tags{color:var(--faint); font-size:12.5px; font-weight:700; margin-top:14px}
+.card .go{margin-top:auto; padding-top:16px; font-weight:800; font-size:14.5px; display:flex; align-items:center; gap:8px}
+.card .go span{color:var(--mustard2); transition:transform .18s ease}
+.card:hover .go span{transform:translateX(4px)}
+.empty{
+  display:none; text-align:center; padding:52px 20px; border:1px dashed var(--line2);
+  border-radius:var(--radius); color:var(--muted); font-size:16px; line-height:1.6;
+}
+.empty b{font-family:"Cormorant Garamond",serif; font-size:28px; color:var(--cream); display:block; margin-bottom:6px}
+.empty.show{display:block}
+
+/* ---------- convite + rodapé ---------- */
+.invite{
+  border:1px solid var(--line2); border-radius:26px; text-align:center;
+  padding:52px 28px; margin:34px 0 10px;
+  background:radial-gradient(560px 300px at 50% -20%, rgba(224,168,60,.16), transparent 65%), linear-gradient(170deg, rgba(92,38,64,.55), rgba(48,18,34,.75));
+}
+.invite h2{font-family:"Cormorant Garamond",serif; font-size:clamp(32px,4.6vw,46px); font-weight:600; margin:0 0 14px; line-height:1.1}
+.invite p{color:var(--muted); font-size:16px; line-height:1.7; max-width:44em; margin:0 auto}
+.invite .small{font-size:13.5px; color:var(--faint); margin-top:20px; max-width:52em}
+footer{border-top:1px solid var(--line); margin-top:44px; padding:30px 0 40px}
+.foot{display:flex; gap:16px 30px; flex-wrap:wrap; align-items:center}
+.foot .brand{font-family:"Cormorant Garamond",serif; font-size:25px; font-weight:700}
+.foot .brand em{font-style:normal; color:var(--mustard2)}
+.foot nav{display:flex; gap:4px 8px; flex-wrap:wrap; margin-left:auto}
+.foot nav a{
+  color:var(--muted); text-decoration:none; font-weight:600; font-size:14px;
+  padding:10px 11px; border-radius:999px; display:inline-flex; align-items:center; min-height:40px;
+}
+.foot nav a:hover{color:var(--cream); background:rgba(247,238,219,.08)}
+.foot .note{width:100%; color:var(--faint); font-size:13px; line-height:1.6}
+
+/* ---------- 3d, glitter e reflexo no site todo, discreto, só em código ---------- */
+/* glitter no fundo: pontinhos dourados, creme e lilás cintilando devagar */
+body::before{
+  opacity:.62;
+  background-image:
+    radial-gradient(1.6px 1.6px at 22px 34px, rgba(247,238,219,.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 118px 86px, rgba(242,193,92,.95) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 196px 22px, rgba(220,188,201,.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64px 150px, rgba(247,238,219,.65) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 236px 132px, rgba(242,193,92,.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 158px 196px, rgba(242,193,92,.7) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 88px 44px, rgba(201,93,133,.75) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 212px 178px, rgba(247,238,219,.6) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 40px 206px, rgba(207,115,80,.65) 50%, transparent 51%),
+    radial-gradient(.8px .8px at 252px 64px, rgba(247,238,219,.7) 50%, transparent 51%);
+  background-size:268px 224px;
+  animation:glitter 7s ease-in-out infinite alternate;
+}
+@keyframes glitter{from{opacity:.48}to{opacity:.72}}
+
+/* topo com vidro e relevo */
+header{
+  background:linear-gradient(180deg, rgba(96,42,68,.88), rgba(39,14,29,.85) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.35),
+    0 12px 32px rgba(14,3,9,.38);
+}
+.logo .name{text-shadow:0 1px 0 rgba(255,255,255,.18), 0 4px 14px rgba(14,3,9,.55)}
+nav.main button{transition:background .18s ease, color .18s ease, box-shadow .18s ease, transform .16s ease}
+nav.main button:hover{
+  background:linear-gradient(180deg, rgba(247,238,219,.17), rgba(247,238,219,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 3px 0 rgba(18,4,11,.5), 0 8px 16px rgba(14,3,9,.3);
+}
+
+/* títulos com profundidade leve */
+.hero h1,.sec-head h2,.invite h2,.paths h2,.feat h3,.card h3{
+  text-shadow:0 1px 0 rgba(255,255,255,.14), 0 5px 18px rgba(14,3,9,.45);
+}
+.hero h1 i{text-shadow:0 1px 0 rgba(255,255,255,.25), 0 0 26px rgba(224,168,60,.35), 0 6px 20px rgba(14,3,9,.5)}
+.hero .nums div b{text-shadow:0 1px 0 rgba(255,255,255,.16), 0 4px 14px rgba(14,3,9,.5)}
+
+/* painéis: relevo, borda de baixo e reflexo diagonal que varre no passar do mouse */
+.paths,.invite{position:relative; overflow:hidden}
+.paths{
+  background:linear-gradient(165deg, rgba(112,48,78,.78), rgba(52,20,38,.9) 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -2px 4px rgba(0,0,0,.3),
+    0 6px 0 rgba(18,4,11,.5), 0 34px 64px rgba(16,3,10,.5);
+}
+.invite{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 4px rgba(0,0,0,.28),
+    0 6px 0 rgba(18,4,11,.48), 0 30px 58px rgba(16,3,10,.46);
+}
+.paths::before,.invite::before,.feat::before,.card::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:inherit;
+  background-image:
+    linear-gradient(115deg, transparent 40%, rgba(255,255,255,.10) 49%, rgba(255,255,255,.03) 54%, transparent 62%),
+    radial-gradient(1.3px 1.3px at 26px 20px, rgba(242,193,92,.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 14%, rgba(247,238,219,.65) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 78% 88%, rgba(242,193,92,.55) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 12% 82%, rgba(220,188,201,.6) 50%, transparent 51%);
+  background-size:260% 100%, auto, auto, auto, auto;
+  background-position:125% 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat:no-repeat;
+  transition:background-position .8s ease;
+}
+.paths:hover::before,.invite:hover::before,.feat:hover::before,.card:hover::before{
+  background-position:-30% 0, 0 0, 0 0, 0 0, 0 0;
+}
+.paths>*{position:relative; z-index:1}
+.paths .rings{position:absolute; z-index:0}
+.invite>*{position:relative; z-index:1}
+
+/* destaques e cards com o mesmo relevo dos botões */
+.feat{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), inset 0 -2px 4px rgba(0,0,0,.32),
+    0 6px 0 rgba(18,4,11,.52), 0 26px 48px rgba(14,3,9,.44);
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.feat>*{position:relative; z-index:1}
+.feat:hover{
+  transform:translateY(-5px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 4px rgba(0,0,0,.3),
+    0 9px 0 rgba(18,4,11,.52), 0 36px 60px rgba(14,3,9,.5);
+}
+.feat:active{transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 3px rgba(0,0,0,.32),
+    0 3px 0 rgba(18,4,11,.52), 0 16px 30px rgba(14,3,9,.44)}
+.feat .glyph{text-shadow:0 1px 0 rgba(255,255,255,.3), 0 0 24px rgba(242,193,92,.35), 0 8px 20px rgba(14,3,9,.55)}
+.feat .tag{text-shadow:0 2px 10px rgba(14,3,9,.6)}
+
+.card{
+  position:relative; overflow:hidden;
+  background:linear-gradient(170deg, #5a2a44 0%, var(--card2) 42%, var(--card) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 4px rgba(0,0,0,.28),
+    0 5px 0 rgba(18,4,11,.5), 0 20px 38px rgba(14,3,9,.4);
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.card>*{position:relative; z-index:1}
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27), inset 0 -2px 4px rgba(0,0,0,.26),
+    0 8px 0 rgba(18,4,11,.5), 0 30px 52px rgba(14,3,9,.46);
+}
+.card:active{transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 3px rgba(0,0,0,.28),
+    0 2px 0 rgba(18,4,11,.5), 0 12px 24px rgba(14,3,9,.4)}
+.card .badge{
+  background:linear-gradient(180deg, rgba(247,238,219,.16), rgba(247,238,219,.04));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 2px rgba(0,0,0,.22),
+    0 2px 0 rgba(18,4,11,.45), 0 6px 12px rgba(14,3,9,.3);
+}
+.card .badge i{box-shadow:0 0 9px var(--acc), inset 0 1px 1px rgba(255,255,255,.7)}
+.card .glyph{text-shadow:0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(14,3,9,.5)}
+
+/* busca afundada, como um campo escavado no painel */
+.search input{
+  background:linear-gradient(180deg, rgba(20,5,13,.5), rgba(247,238,219,.07));
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.14),
+    0 3px 0 rgba(18,4,11,.42), 0 10px 22px rgba(14,3,9,.3);
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.search input:focus{
+  border-color:rgba(242,193,92,.65);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.14),
+    0 0 0 3px rgba(224,168,60,.22), 0 3px 0 rgba(18,4,11,.42), 0 12px 26px rgba(14,3,9,.34);
+}
+
+/* estado vazio e rodapé no mesmo acabamento */
+.empty{
+  background:linear-gradient(170deg, rgba(92,38,64,.5), rgba(48,18,34,.65));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 4px rgba(0,0,0,.26),
+    0 5px 0 rgba(18,4,11,.46), 0 20px 40px rgba(14,3,9,.38);
+}
+.foot .brand{text-shadow:0 1px 0 rgba(255,255,255,.16), 0 4px 14px rgba(14,3,9,.5)}
+.foot nav a{transition:background .18s ease, color .18s ease, box-shadow .18s ease}
+.foot nav a:hover{
+  background:linear-gradient(180deg, rgba(247,238,219,.16), rgba(247,238,219,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 3px 0 rgba(18,4,11,.48), 0 8px 16px rgba(14,3,9,.3);
+}
+
+/* ---------- ameixa, mais Garamond, mais glitter e reflexo vítreo ---------- */
+/* Garamond também nas falas e nos botões; o texto miúdo dos cards segue limpo, para não cansar */
+.hero .sub{
+  font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500;
+  font-size:clamp(21px,2.4vw,24.5px); line-height:1.48; color:var(--cream2);
+}
+.sec-head p{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:19.5px; line-height:1.45}
+.paths p{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:17.5px; line-height:1.45}
+.feat p{font-family:"Cormorant Garamond",serif; font-size:18px; line-height:1.5}
+.invite p{font-family:"Cormorant Garamond",serif; font-size:23px; line-height:1.55}
+.invite .small{font-family:"Manrope",system-ui,sans-serif; font-size:13.5px; line-height:1.65}
+.btn,.pill,nav.main button,.menu-btn,.menu-panel button,.path b,.card .go,.feat .go,.foot nav a{
+  font-family:"Cormorant Garamond",serif; font-weight:700; letter-spacing:.015em;
+}
+.btn{font-size:19px}
+.pill{font-size:18px}
+.pill .c{font-family:"Manrope",system-ui,sans-serif}
+nav.main button{font-size:18px}
+.menu-btn{font-size:18px}
+.menu-panel button{font-size:20px}
+.path b{font-size:20px}
+.card .go,.feat .go{font-size:18px}
+.foot nav a{font-size:17.5px}
+.card .tags{font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600; font-size:15.5px}
+.count{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:17px}
+
+/* glitter mais presente no fundo: pontinhos dourados, creme e rosados cintilando */
+body::before{
+  opacity:.85;
+  background-image:
+    radial-gradient(1.7px 1.7px at 22px 34px, rgba(247,238,219,.95) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 118px 86px, rgba(242,193,92,1) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 196px 22px, rgba(220,188,201,.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64px 150px, rgba(247,238,219,.75) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 236px 132px, rgba(242,193,92,.9) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 158px 196px, rgba(242,193,92,.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88px 44px, rgba(201,93,133,.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 212px 178px, rgba(247,238,219,.7) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 40px 206px, rgba(207,115,80,.75) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 252px 64px, rgba(247,238,219,.8) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 140px 120px, rgba(242,193,92,.85) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 30px 96px, rgba(220,188,201,.8) 50%, transparent 51%),
+    radial-gradient(.8px .8px at 176px 160px, rgba(247,238,219,.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 96px 214px, rgba(201,93,133,.7) 50%, transparent 51%),
+    radial-gradient(.8px .8px at 258px 204px, rgba(242,193,92,.75) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 222px 36px, rgba(247,238,219,.85) 50%, transparent 51%);
+  background-size:268px 224px;
+  animation:glitter 5.5s ease-in-out infinite alternate;
+}
+@keyframes glitter{from{opacity:.66}to{opacity:.92}}
+
+/* reflexo vítreo: faixa de luz diagonal mais forte e glitter dentro dos painéis e cards */
+.paths::before,.invite::before,.feat::before,.card::before{
+  background-image:
+    linear-gradient(115deg, transparent 34%, rgba(255,255,255,.05) 42%, rgba(255,255,255,.20) 49%, rgba(255,255,255,.06) 55%, transparent 64%),
+    radial-gradient(1.5px 1.5px at 26px 20px, rgba(242,193,92,.9) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 92% 14%, rgba(247,238,219,.8) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 78% 88%, rgba(242,193,92,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 12% 82%, rgba(220,188,201,.75) 50%, transparent 51%),
+    radial-gradient(.9px .9px at 55% 8%, rgba(247,238,219,.7) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 34% 94%, rgba(201,93,133,.65) 50%, transparent 51%),
+    radial-gradient(.8px .8px at 88% 58%, rgba(242,193,92,.7) 50%, transparent 51%);
+}
+/* lâmina de vidro na metade de cima, como luz batendo numa superfície lisa */
+.paths::after,.invite::after,.feat::after,.card::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:56%;
+  z-index:0; pointer-events:none; border-radius:inherit;
+  background:
+    linear-gradient(102deg, transparent 58%, rgba(255,255,255,.10) 74%, transparent 88%),
+    linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.045) 55%, transparent 100%);
+}
+header{backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%)}
+.btn::after,.pill::after,.path::after,.menu-btn::after,.menu-panel button::after{
+  background:linear-gradient(180deg, rgba(255,255,255,.44), rgba(255,255,255,.06));
+}
+.logo .mark{position:relative; overflow:hidden}
+.logo .mark::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:54%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.04));
+}
+
+/* botão sendo pressionado: afunda de verdade, em tudo que se toca */
+.btn:active{transform:translateY(4px) scale(.99)}
+.pill:active,.path:active,.menu-btn:active,.menu-panel button:active{transform:translateY(3px) scale(.99)}
+nav.main button:active,.foot nav a:active{
+  transform:translateY(2px) scale(.98);
+  background:linear-gradient(180deg, rgba(247,238,219,.10), rgba(247,238,219,.03));
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.4), 0 1px 0 rgba(18,4,11,.5);
+}
+.card:active,.feat:active{transform:translateY(2px) scale(.995)}
+.logo:active{transform:translateY(2px) scale(.99)}
+.logo{transition:transform .14s ease}
+
+/* ---------- tom da propagandinha: ameixa bem escuro com dourado antigo ---------- */
+:root{
+  --bg:#18051f; --bg2:#21082a; --card:#2a0d34; --card2:#371444;
+  --cream:#f6e7c8; --cream2:#ecd9b4; --muted:#dbc4d6; --faint:#b795b2;
+  --mustard:#d9a441; --mustard2:#f0c56e; --terra:#c46a3d; --lilac:#a64d79;
+  --line:rgba(246,231,200,.13); --line2:rgba(246,231,200,.23);
+}
+body{
+  background:
+    radial-gradient(1100px 640px at 50% -12%, rgba(122,44,128,.30), transparent 62%),
+    radial-gradient(900px 560px at -10% 24%, rgba(196,106,61,.10), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(217,164,65,.08), transparent 60%),
+    linear-gradient(180deg,#240830 0%, var(--bg) 36%, #0e0214 100%);
+  background-attachment:fixed;
+}
+body::after{background:radial-gradient(120% 90% at 50% 0%, transparent 52%, rgba(8,0,12,.62) 100%)}
+header{
+  background:linear-gradient(180deg, rgba(58,18,70,.90), rgba(22,5,29,.88) 70%);
+}
+.logo .mark{background:linear-gradient(160deg,#5a2566,#2f0f3d 60%,#1d0727)}
+.btn.solid,.pill[aria-pressed="true"],.chip{
+  background:linear-gradient(180deg,#eec26e 0%, var(--mustard) 55%, #b97f24 100%);
+}
+.btn.solid:hover{background:linear-gradient(180deg,#f5d084 0%, var(--mustard2) 55%, #c78d2c 100%)}
+.paths{background:linear-gradient(165deg, rgba(74,26,88,.78), rgba(36,10,46,.92) 72%)}
+.invite{
+  background:radial-gradient(560px 300px at 50% -20%, rgba(217,164,65,.15), transparent 65%),
+    linear-gradient(170deg, rgba(74,26,88,.55), rgba(32,8,42,.82));
+}
+.feat.taro .art{background:radial-gradient(340px 240px at 82% 8%, rgba(240,197,110,.42), transparent 62%), linear-gradient(155deg,#43194f,#1a0622 72%)}
+.feat.arvore .art{background:radial-gradient(320px 240px at 15% 0%, rgba(120,190,110,.30), transparent 62%), linear-gradient(155deg,#35203f,#14041c 72%)}
+.feat.tracos .art{background:radial-gradient(320px 240px at 85% 100%, rgba(196,106,61,.38), transparent 62%), linear-gradient(155deg,#471b3f,#1c0620 72%)}
+.card{background:linear-gradient(170deg,#3d1749 0%, var(--card2) 42%, var(--card) 100%)}
+.search input{background:linear-gradient(180deg, rgba(10,1,16,.55), rgba(246,231,200,.06))}
+.empty{background:linear-gradient(170deg, rgba(74,26,88,.5), rgba(32,8,42,.7))}
+.hero h1 i{text-shadow:0 1px 0 rgba(255,255,255,.25), 0 0 26px rgba(217,164,65,.38), 0 6px 20px rgba(8,0,12,.55)}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr; gap:34px; padding-top:44px}
+  .featured,.grid{grid-template-columns:repeat(2,1fr)}
+  nav.main{display:none}
+  .menu-btn{display:inline-flex}
+}
+@media (max-width:620px){
+  .wrap{padding:0 16px}
+  .featured,.grid{grid-template-columns:1fr}
+  .card{min-height:0}
+  .hero .nums{gap:24px}
+  .count{margin-left:0}
+  .logo .name{font-size:27px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+  body::before{animation:none}
+}
 </style>
+<meta name="description" content="Questionários para explorar sua personalidade, suas ideias, seus padrões e sua maneira de estar no mundo. Conheça o Quizuai.">
+<link rel="canonical" href="https://quizuai.online/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Quizuai: Questionários de autoconhecimento", "description": "Questionários para explorar sua personalidade, suas ideias, seus padrões e sua maneira de estar no mundo. Conheça o Quizuai.", "url": "https://quizuai.online/", "inLanguage": "pt-BR"}</script>
 </head>
 <body>
-<main>
-  <header class="hero">
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#topo" aria-label="Quizuai, voltar ao topo">
+      <span class="mark" aria-hidden="true">Q</span>
+      <span class="name">Quiz<em>uai</em></span>
+    </a>
+    <span class="chip"></span>
+    <nav class="main" aria-label="Categorias">
+      <button type="button" data-filter="todos">Todos</button>
+      <button type="button" data-filter="questionarios">Questionários</button>
+      <button type="button" data-filter="desenhos">Desenhos</button>
+      <button type="button" data-filter="oraculos">Oráculos</button>
+      <button type="button" data-filter="praticas">Práticas guiadas</button>
+      <button type="button" data-filter="laboratorios">Laboratórios</button>
+    </nav>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Menu
+    </button>
+  </div>
+  <div class="menu-panel wrap" id="menuPanel"></div>
+</header>
+
+<main class="wrap" id="topo">
+
+  <div class="hero">
     <div>
-      <p class="brand">❋ Quizuai</p>
-      <h1>Conheça melhor <em>a si mesmo.</em></h1>
-      <p class="lead">Questionários para explorar sua personalidade, suas ideias, seus padrões e sua maneira de estar no mundo.</p>
-      <a class="hero-link" href="#quizzes">Explore os questionários ↓</a>
+      <p class="kicker">Autoconhecimento, com calma</p>
+      <h1>Descubra novas maneiras de <i>compreender quem você é</i></h1>
+      <p class="sub">Questionários, desenhos, oráculos e práticas guiadas inspirados em grandes autores. Responda no seu ritmo e receba uma leitura acolhedora, feita para refletir — sem pressa e sem rótulos definitivos.</p>
+      <div class="cta">
+        <a class="btn solid" href="#destaques">Começar pelos destaques</a>
+        <a class="btn ghost" href="#catalogo">Ver os 27 caminhos</a>
+      </div>
+      <div class="nums">
+        <div><b>27</b><span>experiências</span></div>
+        <div><b>5</b><span>caminhos</span></div>
+        <div><b>1</b><span>leitura só sua</span></div>
+      </div>
     </div>
-    <img class="hero-art" src="assets/junguiana.svg" alt="Ilustração simbólica de uma jornada de autoconhecimento">
-  </header>
 
-  <section id="quizzes">
-    <div class="section-heading"><h2>Nossos questionários</h2></div>
-    <div class="quizzes">
-      <article class="quiz">
-        <img class="quiz-art" src="assets/dosha.svg" alt="Ilustração dos três princípios ayurvédicos">
-        <div class="quiz-body">
-          <p class="kicker">Ayurveda · Vata, Pitta e Kapha</p>
-          <h3>Seu Dosha Ayurvédico</h3>
-          <p>Descubra suas tendências físicas e mentais segundo os três princípios da tradição ayurvédica.</p>
-          <a class="btn" href="/dosha-ayurvedico/">Fazer o teste</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/matriz-ideologica.svg" alt="Bússola clássica simbolizando diferentes orientações políticas">
-        <div class="quiz-body">
-          <p class="kicker">Ideias · Sociedade · Política</p>
-          <h3>Matriz de Orientação Ideológica</h3>
-          <p>Investigue as dimensões do seu pensamento político e reconheça suas afinidades ideológicas.</p>
-          <a class="btn" href="/orientacao-ideologica/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/temperamento.svg" alt="Quatro figuras clássicas representando temperamentos">
-        <div class="quiz-body">
-          <p class="kicker">Personalidade · Quatro temperamentos</p>
-          <h3>Seu Temperamento</h3>
-          <p>Conheça suas tendências predominantes a partir dos quatro temperamentos clássicos.</p>
-          <a class="btn" href="/seu-temperamento/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/posicionamento.svg" alt="Bússola dividida em quatro campos">
-        <div class="quiz-body">
-          <p class="kicker">Economia · Estado · Sociedade</p>
-          <h3>Onde você se posiciona?</h3>
-          <p>Explore suas posições sobre economia, Estado, sociedade e instituições e descubra onde suas ideias se situam no espectro político.</p>
-          <a class="btn" href="/onde-voce-se-posiciona/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/arquetipo.svg" alt="Mandala dourada com uma figura humana ao centro">
-        <div class="quiz-body">
-          <p class="kicker">Símbolos · Motivações · Identidade</p>
-          <h3>Seu Arquétipo</h3>
-          <p>Identifique as motivações simbólicas que influenciam sua personalidade, suas escolhas e sua história.</p>
-          <a class="btn" href="/seu-arquetipo/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/junguiana.svg" alt="Figura atravessando círculos concêntricos rumo à luz">
-        <div class="quiz-body">
-          <p class="kicker">Psicologia analítica · Seis etapas</p>
-          <h3>Jornada Junguiana</h3>
-          <p>Uma investigação inspirada na psicologia analítica, passando por conceitos como persona, sombra e individuação.</p>
-          <a class="btn" href="/jornada-junguiana/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/freud.svg" alt="Ilustração simbólica da psicanálise e da vida psíquica">
-        <div class="quiz-body">
-          <p class="kicker">Psicanálise · Vida psíquica · Autoconhecimento</p>
-          <h3>Sigmund Freud</h3>
-          <p>Explore aspectos da experiência psíquica em um questionário inspirado na teoria psicanalítica freudiana.</p>
-          <a class="btn" href="/sigmund-freud/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/lacan.svg" alt="Ilustração simbólica de reflexão e autoconhecimento">
-        <div class="quiz-body">
-          <p class="kicker">Psicanálise · Desejo · Linguagem</p>
-          <h3>Jacques Lacan</h3>
-          <p>Explore cinco dimensões da experiência subjetiva: desejo, o Outro, falta, linguagem e gozo.</p>
-          <a class="btn" href="/jacques-lacan/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/laing.svg" alt="Duas perspectivas humanas separadas por uma fronteira simbólica">
-        <div class="quiz-body">
-          <p class="kicker">Psicologia existencial · Família · Normalidade</p>
-          <h3>O que parece não é?</h3>
-          <p>Um exercício de percepção inspirado em R. D. Laing sobre identidade, experiência subjetiva e relações familiares.</p>
-          <a class="btn" href="/r-d-laing/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/atracao.svg" alt="Ilustração simbólica de atração, identidade e relações">
-        <div class="quiz-body">
-          <p class="kicker">Atração · Desejo · Relações</p>
-          <h3>Quem faz seu tipo?</h3>
-          <p>Explore os traços, as dinâmicas e os modelos de relação que despertam sua atração — e descubra como suas escolhas se combinam.</p>
-          <a class="btn" href="/quem-faz-seu-tipo/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/reich.svg" alt="Ilustração simbólica de corpo e autoconhecimento">
-        <div class="quiz-body">
-          <p class="kicker">Psicologia corporal · Emoções · Vitalidade</p>
-          <h3>Wilhelm Reich</h3>
-          <p>Explore cinco dimensões dos seus padrões emocionais: couraça, expressão, intimidade, autonomia e prazer.</p>
-          <a class="btn" href="/wilhelm-reich/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/perma.svg" alt="Ilustração simbólica das dimensões do bem-estar">
-        <div class="quiz-body">
-          <p class="kicker">Psicologia positiva · Bem-estar · PERMA</p>
-          <h3>Martin Seligman: PERMA</h3>
-          <p>Explore cinco dimensões do florescimento humano: emoções positivas, engajamento, relacionamentos, sentido e realização.</p>
-          <a class="btn" href="/martin-seligman-perma/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/vitalidade.svg" alt="Ilustração simbólica de uma árvore florescendo e irradiando energia">
-        <div class="quiz-body">
-          <p class="kicker">Autoconhecimento · Energia · Bem-estar</p>
-          <h3>Mapa da Vitalidade</h3>
-          <p>Investigue como sua disposição se manifesta, o que consome sua energia e o que ajuda você a manter a vontade de viver.</p>
-          <a class="btn" href="/mapa-da-vitalidade/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/ideologia.svg" alt="Balança clássica simbolizando justiça e reflexão moral">
-        <div class="quiz-body">
-          <p class="kicker">Filosofia moral · Justiça · Bem comum</p>
-          <h3>O que é fazer o que é certo?</h3>
-          <p>Um questionário inspirado nas discussões de Michael Sandel sobre liberdade, mérito, igualdade, mercado e justiça.</p>
-          <a class="btn" href="/justica/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="assets/parceria.svg" alt="Ilustração simbólica de colaboração e trabalho em equipe">
-        <div class="quiz-body">
-          <p class="kicker">Psicologia do trabalho · Colaboração · Produtividade</p>
-          <h3>Parceiro de Trabalho Ideal</h3>
-          <p>Descubra que características favorecem sua parceria profissional e com que tipo de pessoa você tende a produzir melhor.</p>
-          <a class="btn" href="/parceiro-de-trabalho/">Fazer o questionário</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <img class="quiz-art" src="https://commons.wikimedia.org/wiki/Special:FilePath/RWS1909%20-%2017%20Star.jpeg?width=640" alt="A Estrela, carta do tarô Rider-Waite-Smith de 1909">
-        <div class="quiz-body">
-          <p class="kicker">Tarô · Cruz Celta · Dez cartas</p>
-          <h3>Tarô: Cruz Celta</h3>
-          <p>Embaralhe, escolha dez cartas nos leques e receba a leitura da mesa, com o baralho original de 1909.</p>
-          <a class="btn" href="/taro-cruz-celta/">Fazer a leitura</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Búzios · Dezesseis búzios · Odú</p>
-          <h3>Jogo de Búzios</h3>
-          <p>Faça sua pergunta, veja os búzios caírem sobre a mesa e receba a leitura da caída.</p>
-          <a class="btn" href="/jogo-de-buzios/">Fazer o jogo</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Saint Germain · Eu Sou · Voz</p>
-          <h3>Afirmações do Eu Sou</h3>
-          <p>Dez afirmações do Livro de Ouro de Saint Germain, lidas em voz diante da imagem.</p>
-          <a class="btn" href="/saint-germain/">Ouvir</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Ho'oponopono · Perdão · Voz</p>
-          <h3>Ho'oponopono</h3>
-          <p>A oração do Divino Criador e as quatro frases repetidas 12 vezes, lidas em voz.</p>
-          <a class="btn" href="/hooponopono/">Ouvir</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Grabovoi · Códigos · Voz</p>
-          <h3>Códigos de Grabovoi</h3>
-          <p>Abundância, riqueza, prosperidade, abertura de caminhos, boa sorte e paz, lidos em voz.</p>
-          <a class="btn" href="/grabovoi/">Ouvir</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Árvore · Desenho · Leitura</p>
-          <h3>Teste da Árvore</h3>
-          <p>Desenhe uma árvore e receba uma leitura embasada no Baumtest de Karl Koch.</p>
-          <a class="btn" href="/teste-da-arvore/">Desenhar</a>
-        </div>
-      </article>
-      <article class="quiz">
-        <div class="quiz-body">
-          <p class="kicker">Personalidade · Mini-IPIP · 20 afirmações</p>
-          <h3>Cinco traços em 20 afirmações</h3>
-          <p>Extroversão, amabilidade, conscienciosidade, sensibilidade emocional e imaginação, com duas perguntas livres no fim.</p>
-          <a class="btn" href="/cinco-tracos/">Responder</a>
-        </div>
-      </article>
-<article class="card">
-  <span class="kicker">Chuva · Desenho · Leitura</span>
-  <h3>Pessoa na Chuva</h3>
-  <p>Desenhe uma pessoa na chuva e receba uma leitura reflexiva, técnica de M. Fay, de 1924.</p>
-  <a href="/pessoa-na-chuva/">Desenhar</a>
-</article>
-<article class="card">
-  <span class="kicker">Wundt · Laboratório · Joguinhos</span>
-  <h3>Laboratório de Wundt</h3>
-  <p>Quatro joguinhos de reação, escolha, memória e atenção, no espírito de 1879.</p>
-  <a href="/laboratorio-de-wundt/">Jogar</a>
-</article>
-<article class="card">
-  <span class="kicker">Dweck · Crescimento · Conselho</span>
-  <h3>Mentalidade de Crescimento</h3>
-  <p>Cinco afirmações sobre erro e desafio, inspirado em Carol Dweck, com conselho no fim.</p>
-  <a href="/mentalidade-de-crescimento/">Responder</a>
-</article>
-<article class="card">
-  <span class="kicker">Bowen · Família · Fantasmas</span>
-  <h3>Fantasmas da Família</h3>
-  <p>Cinco afirmações sobre o fantasma da opinião dos parentes, inspirado em Murray Bowen.</p>
-  <a href="/fantasmas-da-familia/">Responder</a>
-</article>
-<article class="card">
-  <span class="kicker">Skinner · Reforço · Joguinho</span>
-  <h3>Laboratório do Skinner</h3>
-  <p>Apertar, às vezes ganhar, às vezes não. O que o reforço faz com você.</p>
-  <a href="/laboratorio-do-skinner/">Jogar</a>
-</article>
+    <div class="paths" aria-label="Cinco caminhos do Quizuai">
+      <svg class="rings" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+        <circle cx="150" cy="150" r="58" stroke="#e0a83c" stroke-opacity=".55"/>
+        <circle cx="150" cy="150" r="92" stroke="#f7eedb" stroke-opacity=".28"/>
+        <circle cx="150" cy="150" r="126" stroke="#c95d85" stroke-opacity=".4"/>
+        <circle cx="150" cy="150" r="146" stroke="#f7eedb" stroke-opacity=".16" stroke-dasharray="2 7"/>
+      </svg>
+      <h2>Cinco caminhos</h2>
+      <p>Escolha por onde entrar. Cada caminho reúne as experiências do mesmo tipo.</p>
+      <div id="pathList"></div>
+    </div>
+  </div>
 
-
-
-
-
+  <section id="destaques" aria-labelledby="destaquesTitulo">
+    <div class="sec-head">
+      <h2 id="destaquesTitulo">Para começar agora</h2>
+      <p>Três portas de entrada bem diferentes: uma leitura de tarô, um desenho e um retrato em cinco traços.</p>
+    </div>
+    <div class="featured">
+      <a class="feat taro" href="https://quizuai.online/taro-cruz-celta/" target="_blank" rel="noopener">
+        <span class="art" aria-hidden="true"></span>
+        <span class="glyph" aria-hidden="true">✶</span>
+        <span class="tag">Oráculos</span>
+        <h3>Tarô: Cruz Celta</h3>
+        <p>Embaralhe, escolha dez cartas nos leques e receba a leitura da mesa, com o baralho original de 1909.</p>
+        <span class="go">Fazer a leitura <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="feat arvore" href="https://quizuai.online/teste-da-arvore/" target="_blank" rel="noopener">
+        <span class="art" aria-hidden="true"></span>
+        <span class="glyph" aria-hidden="true">❦</span>
+        <span class="tag">Desenhos</span>
+        <h3>Teste da Árvore</h3>
+        <p>Desenhe uma árvore do seu jeito e receba uma leitura embasada no Baumtest de Karl Koch.</p>
+        <span class="go">Desenhar <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="feat tracos" href="https://quizuai.online/cinco-tracos/" target="_blank" rel="noopener">
+        <span class="art" aria-hidden="true"></span>
+        <span class="glyph" aria-hidden="true">✿</span>
+        <span class="tag">Questionários</span>
+        <h3>Cinco traços em 20 afirmações</h3>
+        <p>Extroversão, amabilidade, conscienciosidade, sensibilidade emocional e imaginação, com duas perguntas livres no fim.</p>
+        <span class="go">Responder <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
 
-  <section class="about-note">
+  <section id="catalogo" aria-labelledby="catalogoTitulo">
+    <div class="sec-head">
+      <h2 id="catalogoTitulo">Todos os caminhos</h2>
+      <p>Filtre por categoria ou busque pelo nome de um autor, um tema, uma vontade.</p>
+    </div>
+
+    <div class="tools">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Buscar: Freud, tarô, família…" aria-label="Buscar nos caminhos do Quizuai">
+      </label>
+      <span class="count" id="count" role="status"></span>
+    </div>
+
+    <div class="pills" id="pills" role="group" aria-label="Filtrar por categoria"></div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <b>Nada por aqui com esse nome</b>
+      Tente outra palavra, ou volte para “Todos” e passeie pelos caminhos.
+    </div>
+  </section>
+
+  <div class="invite">
     <h2>Um convite à descoberta</h2>
     <p>Autoconhecimento não é encontrar uma definição definitiva para si. É descobrir novas maneiras de compreender quem você é.</p>
-    <p class="note">Os questionários do Quizuai são instrumentos de reflexão e exploração pessoal. Seus resultados não substituem avaliações profissionais nem devem ser tratados como diagnósticos.</p>
-  </section>
-</main>
-<footer>© 2026 Quizuai. Questionários para reflexão e autoconhecimento.<nav aria-label="Links institucionais" style="margin-top:10px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><a href="#" data-caixa="privacidade" style="color:inherit">Política de Privacidade</a><a href="#" data-caixa="termos" style="color:inherit">Termos de Uso</a><a href="#" data-caixa="trabalhe" style="color:inherit">Trabalhe conosco</a><a href="#" data-caixa="contato" style="color:inherit">Contato</a><a href="#" data-caixa="anuncie" style="color:inherit">Anuncie aqui</a></nav></footer>
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script>
+    <p class="small">Os questionários do Quizuai são instrumentos de reflexão e exploração pessoal. Seus resultados não substituem avaliações profissionais nem devem ser tratados como diagnósticos.</p>
+  </div>
 
-<div id="cortina" hidden style="position:fixed;inset:0;background:rgba(43,16,53,.92);z-index:50;display:none;align-items:center;justify-content:center;padding:18px">
- <div style="background:#3a1747;color:#f3e9d2;border:1px solid #d9a441;border-radius:20px;max-width:440px;width:100%;padding:26px;font-family:'Cormorant Garamond',serif;font-size:20px;line-height:1.45;max-height:88vh;overflow:auto">
-  <h2 id="caixa-titulo" style="margin:0 0 10px;text-align:center"></h2>
-  <div id="caixa-corpo"></div>
-  <div style="text-align:center;margin-top:16px"><button id="caixa-fechar" style="background:#d9a441;color:#2b1035;border:0;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:20px;font-weight:600;cursor:pointer">Fechar</button></div>
- </div>
-</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand">Quiz<em>uai</em></span>
+    <nav aria-label="Rodapé">
+      <a href="https://quizuai.online/privacidade/" target="_blank" rel="noopener">Privacidade</a>
+      <a href="https://quizuai.online/termos/" target="_blank" rel="noopener">Termos</a>
+      <a href="mailto:quizuai@muse.ai?subject=Trabalhe%20conosco%20no%20Quizuai">Trabalhe conosco</a>
+      <a href="mailto:quizuai@muse.ai?subject=Contato%20Quizuai">Contato</a>
+      <a href="mailto:quizuai@muse.ai?subject=Anuncie%20aqui%20no%20Quizuai">Anuncie aqui</a>
+    </nav>
+    <p class="note">Prévia de uma nova home, só para você ver a cara. O site atual continua como está, e os cards acima abrem as páginas reais do quizuai.online.</p>
+  </div>
+</footer>
+
 <script>
-(function(){
- const cortina=document.getElementById('cortina'),titulo=document.getElementById('caixa-titulo'),corpo=document.getElementById('caixa-corpo');
- const campo='width:100%;margin:6px 0 12px;padding:10px;border-radius:10px;border:1px solid #5a2d6e;background:#2b1035;color:#f3e9d2;font-family:inherit;font-size:19px';
- function form(assunto,rotulos){
-  return rotulos.map(r=>'<label>'+r+'<input data-rotulo="'+r+'" style="'+campo+'"></label>').join('')+
-  '<label>Mensagem<textarea data-rotulo="Mensagem" style="'+campo+'min-height:80px"></textarea></label>'+
-  '<div style="text-align:center"><button id="caixa-enviar" style="background:#d9a441;color:#2b1035;border:0;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:20px;font-weight:600;cursor:pointer">Enviar</button></div>'+
-  '<p style="text-align:center;opacity:.8">Vai para quizuai@muse.ai</p>';
- }
- const caixas={
-  privacidade:['Política de Privacidade','<p>Suas respostas ficam no seu aparelho e só são enviadas para gerar a leitura, sem guardar seu nome. Contagem de visitas é anônima e invisível.</p><p style="text-align:center"><a href="/privacidade/" style="color:#d9a441">Ler a política completa</a></p>'],
-  termos:['Termos de Uso','<p>Os questionários são para reflexão e autoconhecimento. Não substituem avaliação profissional e não são diagnóstico.</p><p style="text-align:center"><a href="/termos/" style="color:#d9a441">Ler os termos completos</a></p>'],
-  trabalhe:['Trabalhe conosco',form('Trabalhe conosco',['Seu nome','Seu e-mail','O que você faz'])],
-  contato:['Contato',form('Contato',['Seu nome','Seu e-mail'])],
-  anuncie:['Anuncie aqui',form('Anuncie aqui',['Seu nome','Empresa','Seu e-mail','Telefone ou WhatsApp','O que quer anunciar'])]
- };
- document.querySelectorAll('[data-caixa]').forEach(a=>a.addEventListener('click',e=>{
-  e.preventDefault();
-  const c=caixas[a.dataset.caixa];titulo.textContent=c[0];corpo.innerHTML=c[1];cortina.hidden=false;cortina.style.display="flex";
-  const enviar=document.getElementById('caixa-enviar');
-  if(enviar)enviar.onclick=()=>{
-   const linhas=[...corpo.querySelectorAll('[data-rotulo]')].map(el=>el.dataset.rotulo+': '+el.value.trim()).join('\n');
-   location.href='mailto:quizuai@muse.ai?subject='+encodeURIComponent(c[0]+' | Quizuai')+'&body='+encodeURIComponent(linhas);
-  };
- }));
- document.getElementById('caixa-fechar').onclick=()=>{cortina.hidden=true;cortina.style.display='none';};
- cortina.addEventListener('click',e=>{if(e.target===cortina){cortina.hidden=true;cortina.style.display='none';}});
-})();
+var CATS = {
+  questionarios:{label:"Questionários", color:"#e0a83c", glyph:"✎", hint:"Responder e refletir"},
+  desenhos:{label:"Desenhos", color:"#8fce7e", glyph:"❦", hint:"Desenhar e receber a leitura"},
+  oraculos:{label:"Oráculos", color:"#f2c15c", glyph:"✶", hint:"Perguntar e escutar a mesa"},
+  praticas:{label:"Práticas guiadas", color:"#cf7350", glyph:"☼", hint:"Ouvir e respirar junto"},
+  laboratorios:{label:"Laboratórios", color:"#d98bb0", glyph:"◐", hint:"Jogar e se observar"}
+};
+var ITEMS = [
+ {cat:"questionarios", title:"Seu Dosha Ayurvédico", tags:"Ayurveda · Vata, Pitta e Kapha", desc:"Descubra suas tendências físicas e mentais segundo os três princípios da tradição ayurvédica.", go:"Fazer o teste", url:"https://quizuai.online/dosha-ayurvedico/"},
+ {cat:"questionarios", title:"Matriz de Orientação Ideológica", tags:"Ideias · Sociedade · Política", desc:"Investigue as dimensões do seu pensamento político e reconheça suas afinidades ideológicas.", go:"Fazer o questionário", url:"https://quizuai.online/orientacao-ideologica/"},
+ {cat:"questionarios", title:"Seu Temperamento", tags:"Personalidade · Quatro temperamentos", desc:"Conheça suas tendências predominantes a partir dos quatro temperamentos clássicos.", go:"Fazer o questionário", url:"https://quizuai.online/seu-temperamento/"},
+ {cat:"questionarios", title:"Onde você se posiciona?", tags:"Economia · Estado · Sociedade", desc:"Explore suas posições sobre economia, Estado, sociedade e instituições e descubra onde suas ideias se situam no espectro político.", go:"Fazer o questionário", url:"https://quizuai.online/onde-voce-se-posiciona/"},
+ {cat:"questionarios", title:"Seu Arquétipo", tags:"Símbolos · Motivações · Identidade", desc:"Identifique as motivações simbólicas que influenciam sua personalidade, suas escolhas e sua história.", go:"Fazer o questionário", url:"https://quizuai.online/seu-arquetipo/"},
+ {cat:"questionarios", title:"Jornada Junguiana", tags:"Psicologia analítica · Seis etapas", desc:"Uma investigação inspirada na psicologia analítica, passando por conceitos como persona, sombra e individuação.", go:"Fazer o questionário", url:"https://quizuai.online/jornada-junguiana/"},
+ {cat:"questionarios", title:"Sigmund Freud", tags:"Psicanálise · Vida psíquica", desc:"Explore aspectos da experiência psíquica em um questionário inspirado na teoria psicanalítica freudiana.", go:"Fazer o questionário", url:"https://quizuai.online/sigmund-freud/"},
+ {cat:"questionarios", title:"Jacques Lacan", tags:"Psicanálise · Desejo · Linguagem", desc:"Explore cinco dimensões da experiência subjetiva: desejo, o Outro, falta, linguagem e gozo.", go:"Fazer o questionário", url:"https://quizuai.online/jacques-lacan/"},
+ {cat:"questionarios", title:"O que parece não é?", tags:"Psicologia existencial · Família · Normalidade", desc:"Um exercício de percepção inspirado em R. D. Laing sobre identidade, experiência subjetiva e relações familiares.", go:"Fazer o questionário", url:"https://quizuai.online/r-d-laing/"},
+ {cat:"questionarios", title:"Quem faz seu tipo?", tags:"Atração · Desejo · Relações", desc:"Explore os traços, as dinâmicas e os modelos de relação que despertam sua atração — e descubra como suas escolhas se combinam.", go:"Fazer o questionário", url:"https://quizuai.online/quem-faz-seu-tipo/"},
+ {cat:"questionarios", title:"Wilhelm Reich", tags:"Psicologia corporal · Emoções · Vitalidade", desc:"Explore cinco dimensões dos seus padrões emocionais: couraça, expressão, intimidade, autonomia e prazer.", go:"Fazer o questionário", url:"https://quizuai.online/wilhelm-reich/"},
+ {cat:"questionarios", title:"Martin Seligman: PERMA", tags:"Psicologia positiva · Bem-estar · PERMA", desc:"Explore cinco dimensões do florescimento humano: emoções positivas, engajamento, relacionamentos, sentido e realização.", go:"Fazer o questionário", url:"https://quizuai.online/martin-seligman-perma/"},
+ {cat:"questionarios", title:"Mapa da Vitalidade", tags:"Autoconhecimento · Energia · Bem-estar", desc:"Investigue como sua disposição se manifesta, o que consome sua energia e o que ajuda você a manter a vontade de viver.", go:"Fazer o questionário", url:"https://quizuai.online/mapa-da-vitalidade/"},
+ {cat:"questionarios", title:"O que é fazer o que é certo?", tags:"Filosofia moral · Justiça · Bem comum", desc:"Um questionário inspirado nas discussões de Michael Sandel sobre liberdade, mérito, igualdade, mercado e justiça.", go:"Fazer o questionário", url:"https://quizuai.online/justica/"},
+ {cat:"questionarios", title:"Parceiro de Trabalho Ideal", tags:"Psicologia do trabalho · Colaboração", desc:"Descubra que características favorecem sua parceria profissional e com que tipo de pessoa você tende a produzir melhor.", go:"Fazer o questionário", url:"https://quizuai.online/parceiro-de-trabalho/"},
+ {cat:"questionarios", title:"Cinco traços em 20 afirmações", tags:"Personalidade · Mini-IPIP · 20 afirmações", desc:"Extroversão, amabilidade, conscienciosidade, sensibilidade emocional e imaginação, com duas perguntas livres no fim.", go:"Responder", url:"https://quizuai.online/cinco-tracos/"},
+ {cat:"questionarios", title:"Mentalidade de Crescimento", tags:"Dweck · Crescimento · Conselho", desc:"Cinco afirmações sobre erro e desafio, inspirado em Carol Dweck, com conselho no fim.", go:"Responder", url:"https://quizuai.online/mentalidade-de-crescimento/"},
+ {cat:"questionarios", title:"Fantasmas da Família", tags:"Bowen · Família · Fantasmas", desc:"Cinco afirmações sobre o fantasma da opinião dos parentes, inspirado em Murray Bowen.", go:"Responder", url:"https://quizuai.online/fantasmas-da-familia/"},
+ {cat:"desenhos", title:"Teste da Árvore", tags:"Árvore · Desenho · Leitura", desc:"Desenhe uma árvore e receba uma leitura embasada no Baumtest de Karl Koch.", go:"Desenhar", url:"https://quizuai.online/teste-da-arvore/"},
+ {cat:"desenhos", title:"Pessoa na Chuva", tags:"Chuva · Desenho · Leitura", desc:"Desenhe uma pessoa na chuva e receba uma leitura reflexiva, técnica de M. Fay, de 1924.", go:"Desenhar", url:"https://quizuai.online/pessoa-na-chuva/"},
+ {cat:"oraculos", title:"Tarô: Cruz Celta", tags:"Tarô · Cruz Celta · Dez cartas", desc:"Embaralhe, escolha dez cartas nos leques e receba a leitura da mesa, com o baralho original de 1909.", go:"Fazer a leitura", url:"https://quizuai.online/taro-cruz-celta/"},
+ {cat:"oraculos", title:"Jogo de Búzios", tags:"Búzios · Dezesseis búzios · Odú", desc:"Faça sua pergunta, veja os búzios caírem sobre a mesa e receba a leitura da caída.", go:"Fazer o jogo", url:"https://quizuai.online/jogo-de-buzios/"},
+ {cat:"praticas", title:"Afirmações do Eu Sou", tags:"Saint Germain · Eu Sou · Voz", desc:"Dez afirmações do Livro de Ouro de Saint Germain, lidas em voz diante da imagem.", go:"Ouvir", url:"https://quizuai.online/saint-germain/"},
+ {cat:"praticas", title:"Ho'oponopono", tags:"Ho'oponopono · Perdão · Voz", desc:"A oração do Divino Criador e as quatro frases repetidas 12 vezes, lidas em voz.", go:"Ouvir", url:"https://quizuai.online/hooponopono/"},
+ {cat:"praticas", title:"Códigos de Grabovoi", tags:"Grabovoi · Códigos · Voz", desc:"Abundância, riqueza, prosperidade, abertura de caminhos, boa sorte e paz, lidos em voz.", go:"Ouvir", url:"https://quizuai.online/grabovoi/"},
+ {cat:"laboratorios", title:"Laboratório de Wundt", tags:"Wundt · Laboratório · Joguinhos", desc:"Quatro joguinhos de reação, escolha, memória e atenção, no espírito de 1879.", go:"Jogar", url:"https://quizuai.online/laboratorio-de-wundt/"},
+ {cat:"laboratorios", title:"Laboratório do Skinner", tags:"Skinner · Reforço · Joguinho", desc:"Apertar, às vezes ganhar, às vezes não. O que o reforço faz com você.", go:"Jogar", url:"https://quizuai.online/laboratorio-do-skinner/"}
+];
+
+var state = { filter:"todos", q:"" };
+var grid = document.getElementById("grid");
+var pillsEl = document.getElementById("pills");
+var countEl = document.getElementById("count");
+var emptyEl = document.getElementById("empty");
+var searchEl = document.getElementById("search");
+
+function countOf(cat){
+  if(cat === "todos") return ITEMS.length;
+  return ITEMS.filter(function(i){ return i.cat === cat; }).length;
+}
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderPills(){
+  var keys = ["todos"].concat(Object.keys(CATS));
+  pillsEl.innerHTML = keys.map(function(k){
+    var label = k === "todos" ? "Todos" : CATS[k].label;
+    return '<button type="button" class="pill" data-filter="' + k + '" aria-pressed="' + (state.filter === k) + '">' +
+      esc(label) + ' <span class="c">' + countOf(k) + '</span></button>';
+  }).join("");
+}
+
+function renderGrid(){
+  var q = norm(state.q.trim());
+  var list = ITEMS.filter(function(i){
+    if(state.filter !== "todos" && i.cat !== state.filter) return false;
+    if(!q) return true;
+    return norm(i.title + " " + i.tags + " " + i.desc + " " + CATS[i.cat].label).indexOf(q) !== -1;
+  });
+  grid.innerHTML = list.map(function(i){
+    var c = CATS[i.cat];
+    return '<a class="card" data-cat="' + i.cat + '" style="--acc:' + c.color + '" href="' + i.url + '" target="_blank" rel="noopener">' +
+      '<span class="top"><span class="badge"><i aria-hidden="true"></i>' + esc(c.label) + '</span>' +
+      '<span class="glyph" aria-hidden="true">' + c.glyph + '</span></span>' +
+      '<h3>' + esc(i.title) + '</h3><p>' + esc(i.desc) + '</p>' +
+      '<span class="tags">' + esc(i.tags) + '</span>' +
+      '<span class="go">' + esc(i.go) + ' <span aria-hidden="true">→</span></span></a>';
+  }).join("");
+  emptyEl.classList.toggle("show", list.length === 0);
+  countEl.textContent = list.length === ITEMS.length
+    ? "27 caminhos"
+    : list.length + (list.length === 1 ? " caminho" : " caminhos");
+}
+
+function setFilter(cat, scroll){
+  state.filter = cat;
+  renderPills();
+  renderGrid();
+  if(scroll){
+    document.getElementById("catalogo").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+
+/* cinco caminhos no hero */
+document.getElementById("pathList").innerHTML = Object.keys(CATS).map(function(k){
+  var c = CATS[k];
+  return '<button type="button" class="path" data-filter="' + k + '">' +
+    '<span class="dot" style="background:' + c.color + '" aria-hidden="true"></span>' +
+    '<span><b>' + esc(c.label) + '</b><small>' + esc(c.hint) + '</small></span>' +
+    '<span class="n">' + countOf(k) + ' →</span></button>';
+}).join("");
+
+/* menu do celular */
+var menuBtn = document.getElementById("menuBtn");
+var menuPanel = document.getElementById("menuPanel");
+menuPanel.innerHTML = ["todos"].concat(Object.keys(CATS)).map(function(k){
+  var label = k === "todos" ? "Todos os caminhos" : CATS[k].label;
+  return '<button type="button" data-filter="' + k + '">' + esc(label) +
+    '<span>' + countOf(k) + '</span></button>';
+}).join("");
+menuBtn.addEventListener("click", function(){
+  var open = menuPanel.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+
+document.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-filter]");
+  if(!btn) return;
+  menuPanel.classList.remove("open");
+  menuBtn.setAttribute("aria-expanded", "false");
+  setFilter(btn.getAttribute("data-filter"), true);
+});
+
+searchEl.addEventListener("input", function(){
+  state.q = searchEl.value;
+  renderGrid();
+});
+
+/* barulhinho curto e baixinho, um para cada tipo de botão, gerado em código */
+var audioCtx = null;
+var SOUNDS = {
+  todos:        {freq:523.25, type:"triangle", dur:.16},
+  questionarios:{freq:659.25, type:"triangle", dur:.16},
+  desenhos:     {freq:783.99, type:"sine",     dur:.20},
+  oraculos:     {freq:987.77, type:"sine",     dur:.34, bell:true},
+  praticas:     {freq:392.00, type:"sine",     dur:.30},
+  laboratorios: {freq:1046.50,type:"triangle", dur:.09},
+  comecar:      {freq:587.33, type:"triangle", dur:.18, fifth:true},
+  ver:          {freq:493.88, type:"triangle", dur:.15},
+  menu:         {freq:440.00, type:"sine",     dur:.13},
+  logo:         {freq:523.25, type:"sine",     dur:.18},
+  rodape:       {freq:466.16, type:"sine",     dur:.13}
+};
+function playSound(key){
+  var s = SOUNDS[key];
+  if(!s) return;
+  try{
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    var master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.045, t);
+    master.connect(audioCtx.destination);
+    function tone(freq, gain, dur, type){
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + dur + .02);
+    }
+    tone(s.freq, 1, s.dur, s.type);
+    if(s.bell) tone(s.freq * 2, .35, s.dur * .8, "sine");
+    if(s.fifth) tone(s.freq * 1.5, .45, s.dur, "sine");
+  }catch(e){}
+}
+function soundKeyFor(el){
+  if(!el) return null;
+  if(el.getAttribute("data-filter")) return el.getAttribute("data-filter");
+  if(el.getAttribute("data-cat")) return el.getAttribute("data-cat");
+  if(el.classList.contains("taro")) return "oraculos";
+  if(el.classList.contains("arvore")) return "desenhos";
+  if(el.classList.contains("tracos")) return "questionarios";
+  if(el.classList.contains("solid")) return "comecar";
+  if(el.classList.contains("ghost")) return "ver";
+  if(el.id === "menuBtn") return "menu";
+  if(el.classList.contains("logo")) return "logo";
+  if(el.closest("footer")) return "rodape";
+  return null;
+}
+document.addEventListener("pointerdown", function(e){
+  if(e.button !== undefined && e.button !== 0) return;
+  playSound(soundKeyFor(e.target.closest("a,button")));
+});
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter" && e.key !== " ") return;
+  var el = e.target.closest ? e.target.closest("a,button") : null;
+  if(el) playSound(soundKeyFor(el));
+});
+
+renderPills();
+renderGrid();
 </script>
-</body>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"ceb1c21d7b12488dab8469824e36a0aa"}'></script></body>
 </html>
