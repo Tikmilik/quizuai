@@ -77,4 +77,5 @@ document.getElementById('compartilhar').addEventListener('click',async function(
  if(navigator.share){try{await navigator.share({title:'Teste da Árvore · Quizuai',text:texto});}catch(e){}}
  else{try{await navigator.clipboard.writeText(texto);this.textContent='Leitura copiada';}catch(e){}}
 });
-</script></body></html>
+</script><script src="/contador.js" defer></script>
+</body></html>
